@@ -1,6 +1,6 @@
 const { SarvamAIClient } = require("sarvamai");
 
-const MAX_LENGTH = 500;
+const MAX_LENGTH = 2500;
 
 const SPEAKERS = {
   "en-IN": "simran_en_customer",

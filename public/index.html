@@ -115,6 +115,29 @@
         color: #b91c1c;
       }
 
+      .translated {
+        margin-top: 14px;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .translated-label {
+        margin: 0 0 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .translated-text {
+        margin: 0;
+      }
+
       audio {
         width: 100%;
         margin-top: 14px;
@@ -162,6 +185,10 @@
       </form>
 
       <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="translated-box" class="translated" hidden>
+        <p class="translated-label">Translated text</p>
+        <p id="translated-text" class="translated-text"></p>
+      </div>
       <audio id="audio-player" controls hidden></audio>
     </main>
 
@@ -172,6 +199,8 @@
       const languageSelect = document.getElementById("language");
       const readBtn = document.getElementById("read-btn");
       const statusEl = document.getElementById("status");
+      const translatedBox = document.getElementById("translated-box");
+      const translatedTextEl = document.getElementById("translated-text");
       const audioPlayer = document.getElementById("audio-player");
 
       let currentAudioUrl = null;
@@ -179,6 +208,36 @@
       function setStatus(message, type) {
         statusEl.textContent = message;
         statusEl.className = type ? `status ${type}` : "status";
+      }
+
+      function clearOutput() {
+        setStatus("", "");
+        translatedTextEl.textContent = "";
+        translatedBox.hidden = true;
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.hidden = true;
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+      }
+
+      function shouldSkipTranslation(text, languageCode) {
+        const hasDevanagari = /[\u0900-\u097F]/.test(text);
+        const hasTelugu = /[\u0C00-\u0C7F]/.test(text);
+        const hasEnglishLetters = /[A-Za-z]/.test(text);
+
+        if (languageCode === "en-IN") {
+          return !hasDevanagari && !hasTelugu;
+        }
+        if (languageCode === "hi-IN") {
+          return hasDevanagari && !hasEnglishLetters;
+        }
+        if (languageCode === "te-IN") {
+          return hasTelugu && !hasEnglishLetters;
+        }
+        return false;
       }
 
       textInput.addEventListener("input", () => {
@@ -191,6 +250,8 @@
         const text = textInput.value.trim();
         const languageCode = languageSelect.value;
 
+        clearOutput();
+
         if (!text) {
           setStatus("Please enter some text to read.", "error");
           return;
@@ -202,13 +263,51 @@
         }
 
         readBtn.disabled = true;
-        setStatus("Generating audio...", "loading");
 
         try {
+          let textToSpeak = text;
+
+          if (!shouldSkipTranslation(text, languageCode)) {
+            setStatus("Translating...", "loading");
+
+            const translateResponse = await fetch("/api/translate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                input: text,
+                target_language_code: languageCode,
+              }),
+            });
+
+            if (!translateResponse.ok) {
+              let message = "Failed to translate text. Please try again.";
+              try {
+                const data = await translateResponse.json();
+                if (data?.error) {
+                  message = data.error;
+                }
+              } catch {
+                // Keep default message if response body is not JSON.
+              }
+              throw new Error(message);
+            }
+
+            const translateData = await translateResponse.json();
+            if (!translateData?.translated_text) {
+              throw new Error("No translated text returned. Please try again.");
+            }
+
+            textToSpeak = translateData.translated_text;
+            translatedTextEl.textContent = textToSpeak;
+            translatedBox.hidden = false;
+          }
+
+          setStatus("Generating audio...", "loading");
+
           const response = await fetch("/api/speak", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, language_code: languageCode }),
+            body: JSON.stringify({ text: textToSpeak, language_code: languageCode }),
           });
 
           if (!response.ok) {
@@ -225,14 +324,13 @@
           }
 
           const blob = await response.blob();
-          if (currentAudioUrl) {
-            URL.revokeObjectURL(currentAudioUrl);
-          }
           currentAudioUrl = URL.createObjectURL(blob);
           audioPlayer.src = currentAudioUrl;
           audioPlayer.hidden = false;
           setStatus("", "");
-          await audioPlayer.play().catch(() => {});
+          await audioPlayer.play().catch(() => {
+            setStatus("Audio ready. Tap play below to listen.", "");
+          });
         } catch (error) {
           setStatus(error.message || "Something went wrong.", "error");
         } finally {
