@@ -111,14 +111,22 @@
       cursor: pointer;
     }
 
-    .util-btn:hover:not(:disabled) {
+    .util-btn:hover:not(:disabled),
+    .util-btn:active:not(:disabled) {
       background: #e2e8f0;
+      color: var(--text);
     }
 
     .util-btn.is-active {
       background: var(--primary-soft);
       color: var(--primary);
       border-color: var(--primary);
+    }
+
+    .util-btn.is-active:hover:not(:disabled),
+    .util-btn.is-active:active:not(:disabled) {
+      background: #dbeafe;
+      color: #1e3a8a;
     }
 
     .util-btn[hidden] {
@@ -131,8 +139,10 @@
       border-color: var(--primary-border);
     }
 
-    .install-btn:hover:not(:disabled) {
+    .install-btn:hover:not(:disabled),
+    .install-btn:active:not(:disabled) {
       background: #dbeafe;
+      color: #1e3a8a;
     }
 
     .ios-install-hint {
@@ -167,8 +177,10 @@
       flex: 0 0 auto;
     }
 
-    .ios-dismiss-btn:hover:not(:disabled) {
+    .ios-dismiss-btn:hover:not(:disabled),
+    .ios-dismiss-btn:active:not(:disabled) {
       background: #dbeafe;
+      color: #1e3a8a;
     }
 
     .tabs {
@@ -183,14 +195,14 @@
 
     .tab-btn {
       padding: 10px 6px;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 8px;
       background: transparent;
       color: var(--text-secondary);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       line-height: 1.2;
       overflow-wrap: anywhere;
       word-break: break-word;
@@ -198,10 +210,32 @@
       min-height: 44px;
     }
 
+    .tab-btn:hover:not(:disabled),
+    .tab-btn:active:not(:disabled) {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
     .tab-btn.active {
       background: var(--surface);
       color: var(--text);
+      border-color: var(--border-strong);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+    }
+
+    .tab-btn.active:hover:not(:disabled),
+    .tab-btn.active:active:not(:disabled),
+    .tab-btn.active:focus-visible {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--primary-border);
     }
 
     .panel[hidden] {
@@ -269,15 +303,22 @@
       font-weight: 600;
       cursor: pointer;
       min-height: 46px;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    button:hover:not(:disabled) {
+    button:where(:hover:not(:disabled)) {
       background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    button:where(:active:not(:disabled)) {
+      background: #1e3a8a;
+      color: #ffffff;
     }
 
     button:disabled {
       background: #94a3b8;
+      color: #ffffff;
       cursor: not-allowed;
     }
 
@@ -296,8 +337,10 @@
       font-size: 0.9rem;
     }
 
-    .secondary-btn:hover:not(:disabled) {
+    .secondary-btn:hover:not(:disabled),
+    .secondary-btn:active:not(:disabled) {
       background: #e2e8f0;
+      color: var(--text);
     }
 
     .file-input-hidden {
@@ -698,8 +741,10 @@
       display: none;
     }
 
-    .card-action-btn:hover {
+    .card-action-btn:hover,
+    .card-action-btn:active {
       background: #e2e8f0;
+      color: var(--text);
     }
 
     .card-action-btn:focus-visible {
@@ -717,14 +762,22 @@
       color: var(--primary);
     }
 
-    .save-notice-btn:hover:not(:disabled) {
+    .save-notice-btn:hover:not(:disabled),
+    .save-notice-btn:active:not(:disabled) {
       background: var(--primary-soft);
+      color: #1e3a8a;
     }
 
     .save-notice-btn.is-saved {
       background: #f0fdf4;
       border-color: #bbf7d0;
       color: #166534;
+    }
+
+    .save-notice-btn.is-saved:hover:not(:disabled),
+    .save-notice-btn.is-saved:active:not(:disabled) {
+      background: #dcfce7;
+      color: #14532d;
     }
 
     .saved-header {
@@ -877,8 +930,10 @@
       white-space: nowrap;
     }
 
-    .delete-all-btn:hover:not(:disabled) {
+    .delete-all-btn:hover:not(:disabled),
+    .delete-all-btn:active:not(:disabled) {
       background: #fee2e2;
+      color: #991b1b;
     }
 
     .saved-item-btn.is-danger {
@@ -887,8 +942,10 @@
       border-color: var(--danger-border);
     }
 
-    .saved-item-btn.is-danger:hover:not(:disabled) {
+    .saved-item-btn.is-danger:hover:not(:disabled),
+    .saved-item-btn.is-danger:active:not(:disabled) {
       background: #fee2e2;
+      color: #991b1b;
     }
 
     .saved-item-btn.is-done-action {
@@ -897,8 +954,10 @@
       border-color: #bbf7d0;
     }
 
-    .saved-item-btn.is-done-action:hover:not(:disabled) {
+    .saved-item-btn.is-done-action:hover:not(:disabled),
+    .saved-item-btn.is-done-action:active:not(:disabled) {
       background: #dcfce7;
+      color: #14532d;
     }
 
     .confirm-bar {
@@ -954,8 +1013,10 @@
       color: #ffffff;
     }
 
-    .whatsapp-btn:hover {
+    .whatsapp-btn:hover,
+    .whatsapp-btn:active {
       background: #15803d;
+      color: #ffffff;
     }
 
     .card-disclaimer {
@@ -1033,7 +1094,7 @@
   <main>
     <header>
       <h1>Notice Reader</h1>
-      <p class="subtitle">Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.</p>
+      <p id="app-subtitle" class="subtitle" dir="auto">Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.</p>
       <div class="header-utils">
         <button id="large-text-btn" class="util-btn" type="button" aria-pressed="false">
           <span aria-hidden="true">A+</span>
@@ -1052,44 +1113,44 @@
 
     <div class="tabs" role="tablist" aria-label="Input mode">
       <button id="tab-photo" class="tab-btn active" type="button" role="tab" aria-selected="true"
-        aria-controls="panel-photo">Upload photo</button>
+        aria-controls="panel-photo" dir="auto">Upload photo</button>
       <button id="tab-text" class="tab-btn" type="button" role="tab" aria-selected="false"
-        aria-controls="panel-text">Paste text</button>
+        aria-controls="panel-text" dir="auto">Paste text</button>
       <button id="tab-saved" class="tab-btn" type="button" role="tab" aria-selected="false"
-        aria-controls="panel-saved">My notices</button>
+        aria-controls="panel-saved" dir="auto">My notices</button>
     </div>
 
     <section id="panel-photo" class="panel" role="tabpanel" aria-labelledby="tab-photo">
       <form id="extract-form" novalidate>
         <div class="field">
-          <label for="notice-photo">Notice photo (JPG or PNG)</label>
+          <label id="lbl-notice-photo" for="notice-photo" dir="auto">Notice photo (JPG or PNG)</label>
           <input id="notice-photo" class="file-input-hidden" type="file" accept="image/jpeg,image/png" />
           <input id="notice-camera" class="file-input-hidden" type="file" accept="image/jpeg,image/png"
             capture="environment" />
 
           <div class="upload-actions">
-            <button id="choose-photo-btn" class="secondary-btn" type="button">Choose JPG / PNG</button>
-            <button id="take-photo-btn" class="secondary-btn" type="button">Take photo</button>
+            <button id="choose-photo-btn" class="secondary-btn" type="button" dir="auto">Choose JPG / PNG</button>
+            <button id="take-photo-btn" class="secondary-btn" type="button" dir="auto">Take photo</button>
           </div>
-          <p class="hint">Images are compressed in your browser to under 3 MB before upload.</p>
+          <p id="photo-hint" class="hint" dir="auto">Images are compressed in your browser to under 3 MB before upload.</p>
 
           <div id="preview-box" class="preview-box" hidden>
             <img id="preview-img" alt="Selected notice preview" />
-            <p id="preview-meta" class="preview-meta"></p>
+            <p id="preview-meta" class="preview-meta" dir="auto"></p>
           </div>
         </div>
 
         <div class="field">
-          <label for="extract-language">Document language</label>
+          <label id="lbl-extract-language" for="extract-language" dir="auto">Document language</label>
           <select id="extract-language" name="language"></select>
         </div>
 
         <div class="field">
-          <label for="photo-target-lang">Show card in</label>
+          <label id="lbl-photo-target-lang" for="photo-target-lang" dir="auto">Show card in</label>
           <select id="photo-target-lang"></select>
         </div>
 
-        <button id="extract-btn" type="submit" disabled>Extract action card</button>
+        <button id="extract-btn" type="submit" disabled dir="auto">Extract action card</button>
       </form>
 
       <div id="extract-status" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -1098,18 +1159,18 @@
     <section id="panel-text" class="panel" role="tabpanel" aria-labelledby="tab-text" hidden>
       <form id="text-form" novalidate>
         <div class="field">
-          <label for="notice-text">Notice text</label>
+          <label id="lbl-notice-text" for="notice-text" dir="auto">Notice text</label>
           <textarea id="notice-text" name="text" maxlength="4000" dir="auto"
             placeholder="Paste a notice, bill message, bank alert, or official letter..." required></textarea>
           <div class="meta"><span id="char-count">0</span> / 4000</div>
         </div>
 
         <div class="field">
-          <label for="text-target-lang">Show card in</label>
+          <label id="lbl-text-target-lang" for="text-target-lang" dir="auto">Show card in</label>
           <select id="text-target-lang"></select>
         </div>
 
-        <button id="analyze-btn" type="submit">Create action card</button>
+        <button id="analyze-btn" type="submit" dir="auto">Create action card</button>
       </form>
 
       <div id="text-status" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -1240,10 +1301,11 @@
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
     const LANG_STORAGE_KEY = "notice_reader_lang";
-    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v5";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v6";
     const IOS_HINT_DISMISSED_KEY = "notice_reader_ios_hint_dismissed";
     const LARGE_TEXT_STORAGE_KEY = "notice_reader_large_text";
     const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
+    const TITLE_CACHE_STORAGE_KEY = "notice_reader_title_cache_v1";
 
     const {
       LANGUAGES,
@@ -1295,6 +1357,42 @@
         installApp: "Install app",
         iosInstallHint: "To install on iPhone: tap Share, then \"Add to Home Screen\".",
         largeText: "Large text",
+        subtitle: "Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.",
+        tabPhoto: "Upload photo",
+        tabText: "Paste text",
+        lblNoticePhoto: "Notice photo (JPG or PNG)",
+        choosePhoto: "Choose JPG / PNG",
+        takePhoto: "Take photo",
+        photoHint: "Images are compressed in your browser to under 3 MB before upload.",
+        lblDocLanguage: "Document language",
+        autoIndic: "Auto / Indic",
+        lblShowCardIn: "Show card in",
+        extractActionCard: "Extract action card",
+        lblNoticeText: "Notice text",
+        textPlaceholder: "Paste a notice, bill message, bank alert, or official letter...",
+        createActionCard: "Create action card",
+        cardLanguageLabel: "Action card language",
+        retryTranslation: "Retry translation",
+        audioUnavailable: "Audio not available for this language",
+        preparingImage: "Preparing image...",
+        chooseJpgPngError: "Please choose a JPG or PNG image.",
+        uploadPhotoFirstError: "Please upload a JPG or PNG photo first.",
+        uploadingReading: "Uploading photo and reading notice...",
+        readingNotice: "Reading notice...",
+        partialResults: "Notice read with partial results.",
+        readingTimeout: "Reading the notice is taking longer than expected. Please try again.",
+        pasteTextFirstError: "Please paste some notice text first.",
+        analyzingText: "Analyzing notice text...",
+        couldNotBuildCard: "Could not build an action card from this text.",
+        somethingWentWrong: "Something went wrong.",
+        partialTranslateError: "Some text could not be translated and is shown in English.",
+        translateCardError: "Could not translate card. Showing original extracted text.",
+        audioReadyInfo: "Audio ready. Tap play below to listen.",
+        audioError: "Could not generate audio.",
+        previewReady: "Ready",
+        previewOriginal: "Original",
+        previewCompressed: "Compressed",
+        dismissLabel: "Dismiss",
       },
       "hi-IN": {
         name: "Hindi",
@@ -1338,6 +1436,42 @@
         installApp: "ऐप इंस्टॉल करें",
         iosInstallHint: "iPhone पर इंस्टॉल करने के लिए Share दबाएं, फिर \"Add to Home Screen\" चुनें।",
         largeText: "बड़ा टेक्स्ट",
+        subtitle: "नोटिस की फोटो अपलोड करें या टेक्स्ट पेस्ट करें और अंग्रेज़ी या किसी भी 22 अनुसूचित भारतीय भाषाओं में स्पष्ट एक्शन कार्ड पाएं।",
+        tabPhoto: "फोटो अपलोड करें",
+        tabText: "टेक्स्ट पेस्ट करें",
+        lblNoticePhoto: "नोटिस फोटो (JPG या PNG)",
+        choosePhoto: "JPG / PNG चुनें",
+        takePhoto: "फोटो लें",
+        photoHint: "अपलोड से पहले छवियों को आपके ब्राउज़र में 3 MB से कम किया जाता है।",
+        lblDocLanguage: "दस्तावेज़ की भाषा",
+        autoIndic: "ऑटो / भारतीय भाषा",
+        lblShowCardIn: "कार्ड इस भाषा में दिखाएं",
+        extractActionCard: "एक्शन कार्ड निकालें",
+        lblNoticeText: "नोटिस टेक्स्ट",
+        textPlaceholder: "नोटिस, बिल संदेश, बैंक अलर्ट या आधिकारिक पत्र पेस्ट करें...",
+        createActionCard: "एक्शन कार्ड बनाएं",
+        cardLanguageLabel: "एक्शन कार्ड की भाषा",
+        retryTranslation: "अनुवाद फिर से करें",
+        audioUnavailable: "इस भाषा के लिए ऑडियो उपलब्ध नहीं है",
+        preparingImage: "छवि तैयार की जा रही है...",
+        chooseJpgPngError: "कृपया JPG या PNG छवि चुनें।",
+        uploadPhotoFirstError: "कृपया पहले JPG या PNG फोटो अपलोड करें।",
+        uploadingReading: "फोटो अपलोड हो रही है और नोटिस पढ़ा जा रहा है...",
+        readingNotice: "नोटिस पढ़ा जा रहा है...",
+        partialResults: "नोटिस आंशिक परिणामों के साथ पढ़ा गया।",
+        readingTimeout: "नोटिस पढ़ने में अपेक्षा से अधिक समय लग रहा है। कृपया फिर से प्रयास करें।",
+        pasteTextFirstError: "कृपया पहले कुछ नोटिस टेक्स्ट पेस्ट करें।",
+        analyzingText: "नोटिस टेक्स्ट का विश्लेषण हो रहा है...",
+        couldNotBuildCard: "इस टेक्स्ट से एक्शन कार्ड नहीं बन सका।",
+        somethingWentWrong: "कुछ गलत हो गया।",
+        partialTranslateError: "कुछ टेक्स्ट का अनुवाद नहीं हो सका और वह अंग्रेज़ी में दिखाया गया है।",
+        translateCardError: "कार्ड का अनुवाद नहीं हो सका। मूल टेक्स्ट दिखाया जा रहा है।",
+        audioReadyInfo: "ऑडियो तैयार है। सुनने के लिए नीचे प्ले दबाएं।",
+        audioError: "ऑडियो तैयार नहीं हो सका।",
+        previewReady: "तैयार",
+        previewOriginal: "मूल",
+        previewCompressed: "कंप्रेस्ड",
+        dismissLabel: "बंद करें",
       },
       "te-IN": {
         name: "Telugu",
@@ -1381,8 +1515,54 @@
         installApp: "యాప్ ఇన్‌స్టాల్ చేయండి",
         iosInstallHint: "iPhoneలో ఇన్‌స్టాల్ చేయడానికి Share నొక్కి, \"Add to Home Screen\" ఎంచుకోండి.",
         largeText: "పెద్ద అక్షరాలు",
+        subtitle: "నోటీసు ఫోటో అప్‌లోడ్ చేయండి లేదా టెక్స్ట్ పేస్ట్ చేయండి మరియు ఇంగ్లీష్ లేదా 22 భారతీయ భాషలలో స్పష్టమైన యాక్షన్ కార్డు పొందండి.",
+        tabPhoto: "ఫోటో అప్‌లోడ్",
+        tabText: "టెక్స్ట్ పేస్ట్",
+        lblNoticePhoto: "నోటీసు ఫోటో (JPG లేదా PNG)",
+        choosePhoto: "JPG / PNG ఎంచుకోండి",
+        takePhoto: "ఫోటో తీయండి",
+        photoHint: "అప్‌లోడ్ చేయడానికి ముందు ఫోటోలు మీ బ్రౌజర్‌లో 3 MB కంటే తక్కువకు కుదించబడతాయి.",
+        lblDocLanguage: "డాక్యుమెంట్ భాష",
+        autoIndic: "ఆటో / భారతీయ భాషలు",
+        lblShowCardIn: "కార్డు చూపించాల్సిన భాష",
+        extractActionCard: "యాక్షన్ కార్డు తీయండి",
+        lblNoticeText: "నోటీసు టెక్స్ట్",
+        textPlaceholder: "నోటీసు, బిల్లు సందేశం, బ్యాంక్ అలర్ట్ లేదా అధికారిక లేఖను పేస్ట్ చేయండి...",
+        createActionCard: "యాక్షన్ కార్డు రూపొందించండి",
+        cardLanguageLabel: "యాక్షన్ కార్డు భాష",
+        retryTranslation: "అనువాదం మళ్లీ ప్రయత్నించండి",
+        audioUnavailable: "ఈ భాషకు ఆడియో అందుబాటులో లేదు",
+        preparingImage: "చిత్రం సిద్ధమవుతోంది...",
+        chooseJpgPngError: "దయచేసి JPG లేదా PNG చిత్రాన్ని ఎంచుకోండి.",
+        uploadPhotoFirstError: "దయచేసి ముందుగా JPG లేదా PNG ఫోటోను అప్‌లోడ్ చేయండి.",
+        uploadingReading: "ఫోటో అప్‌లోడ్ చేసి నోటీసును చదువుతున్నాము...",
+        readingNotice: "నోటీసును చదువుతున్నాము...",
+        partialResults: "నోటీసు పాక్షిక ఫలితాలతో చదవబడింది.",
+        readingTimeout: "నోటీసు చదవడానికి ఎక్కువ సమయం పడుతోంది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+        pasteTextFirstError: "దయచేసి ముందుగా నోటీసు టెక్స్ట్ పేస్ట్ చేయండి.",
+        analyzingText: "నోటీసు టెక్స్ట్‌ను విశ్లేషిస్తున్నాము...",
+        couldNotBuildCard: "ఈ టెక్స్ట్ నుండి యాక్షన్ కార్డు రూపొందించలేకపోయాము.",
+        somethingWentWrong: "ఏదో తప్పు జరిగింది.",
+        partialTranslateError: "కొంత టెక్స్ట్ అనువదించబడలేదు, అందువల్ల ఇంగ్లీష్‌లో చూపబడుతోంది.",
+        translateCardError: "కార్డు అనువదించలేకపోయాము. అసలు టెక్స్ట్ చూపబడుతోంది.",
+        audioReadyInfo: "ఆడియో సిద్ధంగా ఉంది. వినడానికి క్రింద ప్లే నొక్కండి.",
+        audioError: "ఆడియో రూపొందించలేకపోయాము.",
+        previewReady: "సిద్ధం",
+        previewOriginal: "అసలు",
+        previewCompressed: "కుదించినది",
+        dismissLabel: "మూసివేయండి",
       },
     };
+
+    // Elements - Static UI text
+    const appSubtitle = document.getElementById("app-subtitle");
+    const lblNoticePhoto = document.getElementById("lbl-notice-photo");
+    const photoHint = document.getElementById("photo-hint");
+    const lblExtractLanguage = document.getElementById("lbl-extract-language");
+    const lblPhotoTargetLang = document.getElementById("lbl-photo-target-lang");
+    const lblNoticeText = document.getElementById("lbl-notice-text");
+    const lblTextTargetLang = document.getElementById("lbl-text-target-lang");
+    const cardToolbarLabel = document.getElementById("card-toolbar-label");
 
     // Elements - Large text toggle
     const largeTextBtn = document.getElementById("large-text-btn");
@@ -1494,6 +1674,13 @@
     let isSpeaking = false;
     let translateRequestId = 0;
     let activeTranslateController = null;
+    let uiTranslateRequestId = 0;
+    let activeUiTranslateController = null;
+    let savedTitleTranslateReqId = 0;
+    let activeSavedTitleController = null;
+    let noticeTitleCache = loadNoticeTitleCache();
+    let pendingDeleteId = null;
+    let pendingDeleteAll = false;
 
     const TRANSLATABLE_UI_KEYS = [
       "what",
@@ -1535,6 +1722,42 @@
       "installApp",
       "iosInstallHint",
       "largeText",
+      "subtitle",
+      "tabPhoto",
+      "tabText",
+      "lblNoticePhoto",
+      "choosePhoto",
+      "takePhoto",
+      "photoHint",
+      "lblDocLanguage",
+      "autoIndic",
+      "lblShowCardIn",
+      "extractActionCard",
+      "lblNoticeText",
+      "textPlaceholder",
+      "createActionCard",
+      "cardLanguageLabel",
+      "retryTranslation",
+      "audioUnavailable",
+      "preparingImage",
+      "chooseJpgPngError",
+      "uploadPhotoFirstError",
+      "uploadingReading",
+      "readingNotice",
+      "partialResults",
+      "readingTimeout",
+      "pasteTextFirstError",
+      "analyzingText",
+      "couldNotBuildCard",
+      "somethingWentWrong",
+      "partialTranslateError",
+      "translateCardError",
+      "audioReadyInfo",
+      "audioError",
+      "previewReady",
+      "previewOriginal",
+      "previewCompressed",
+      "dismissLabel",
     ];
 
     function loadUiStringsCache() {
@@ -1569,6 +1792,25 @@
           }
         }
         localStorage.setItem(UI_CACHE_STORAGE_KEY, JSON.stringify(persistable));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function loadNoticeTitleCache() {
+      try {
+        const raw = localStorage.getItem(TITLE_CACHE_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveNoticeTitleCache() {
+      try {
+        localStorage.setItem(TITLE_CACHE_STORAGE_KEY, JSON.stringify(noticeTitleCache));
       } catch {
         // Ignore storage errors
       }
@@ -1706,7 +1948,7 @@
     currentLang = loadSavedLanguage();
     syncTargetLangSelects(currentLang);
     updateAudioAvailability(currentLang);
-    updateSavedTabLabel(countActiveNotices(readSavedNotices().notices));
+    applyUiLanguage(currentLang);
 
     function switchTab(mode) {
       const isPhoto = mode === "photo";
@@ -1844,6 +2086,77 @@
       });
     }
 
+    function applyUiStringsToPage(stringsOverride = null) {
+      const strings = stringsOverride || getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+
+      appSubtitle.textContent = strings.subtitle || fallback.subtitle;
+      tabPhoto.textContent = strings.tabPhoto || fallback.tabPhoto;
+      tabText.textContent = strings.tabText || fallback.tabText;
+      lblNoticePhoto.textContent = strings.lblNoticePhoto || fallback.lblNoticePhoto;
+      choosePhotoBtn.textContent = strings.choosePhoto || fallback.choosePhoto;
+      takePhotoBtn.textContent = strings.takePhoto || fallback.takePhoto;
+      photoHint.textContent = strings.photoHint || fallback.photoHint;
+      lblExtractLanguage.textContent = strings.lblDocLanguage || fallback.lblDocLanguage;
+      if (extractLanguage.options.length > 0 && extractLanguage.options[0].value === "indic") {
+        extractLanguage.options[0].textContent = strings.autoIndic || fallback.autoIndic;
+      }
+      lblPhotoTargetLang.textContent = strings.lblShowCardIn || fallback.lblShowCardIn;
+      extractBtn.textContent = strings.extractActionCard || fallback.extractActionCard;
+      lblNoticeText.textContent = strings.lblNoticeText || fallback.lblNoticeText;
+      textInput.placeholder = strings.textPlaceholder || fallback.textPlaceholder;
+      lblTextTargetLang.textContent = strings.lblShowCardIn || fallback.lblShowCardIn;
+      analyzeBtn.textContent = strings.createActionCard || fallback.createActionCard;
+      cardToolbarLabel.textContent = strings.cardLanguageLabel || fallback.cardLanguageLabel;
+      retryTranslateBtn.textContent = strings.retryTranslation || fallback.retryTranslation;
+      audioUnavailableMsg.textContent = strings.audioUnavailable || fallback.audioUnavailable;
+      iosInstallDismiss.setAttribute("aria-label", strings.dismissLabel || fallback.dismissLabel);
+
+      updateInstallLabels(strings);
+      updateSavedTabLabel(countActiveNotices(readSavedNotices().notices), strings);
+      updateSaveButtonState(strings);
+      updateListenButton(!audioPlayer.paused && !audioPlayer.ended && Boolean(audioPlayer.src));
+    }
+
+    async function applyUiLanguage(langCode) {
+      if (activeUiTranslateController) {
+        activeUiTranslateController.abort();
+        activeUiTranslateController = null;
+      }
+      const reqId = ++uiTranslateRequestId;
+      currentLang = langCode;
+
+      // Apply cached or English fallback immediately so UI is responsive
+      applyUiStringsToPage(getUiStrings(langCode));
+
+      if (uiStringsCache[langCode]) {
+        if (!panelSaved.hidden) {
+          renderSavedNotices(uiStringsCache[langCode]);
+        }
+        return;
+      }
+
+      const controller = new AbortController();
+      activeUiTranslateController = controller;
+      try {
+        const uiResult = await ensureUiStrings(langCode, { signal: controller.signal });
+        if (reqId !== uiTranslateRequestId || controller.signal.aborted) return;
+        applyUiStringsToPage(uiResult.strings);
+        if (!panelSaved.hidden) {
+          renderSavedNotices(uiResult.strings);
+        }
+      } catch (error) {
+        if (error?.name === "AbortError" || reqId !== uiTranslateRequestId || controller.signal.aborted) {
+          return;
+        }
+        applyUiStringsToPage(I18N["en-IN"]);
+      } finally {
+        if (reqId === uiTranslateRequestId) {
+          activeUiTranslateController = null;
+        }
+      }
+    }
+
     function updateInstallLabels(uiStringsOverride = null) {
       const strings = uiStringsOverride || getUiStrings(currentLang);
       const fallback = I18N["en-IN"];
@@ -1958,9 +2271,6 @@
       showCardInLanguage(currentLang, { scrollIntoView: true });
     }
 
-    let pendingDeleteId = null;
-    let pendingDeleteAll = false;
-
     function toggleNoticeDone(id, doneValue) {
       const strings = getUiStrings(currentLang);
       const fallback = I18N["en-IN"];
@@ -2001,6 +2311,10 @@
         setBanner(savedStorageStatus, msg, "error");
         return;
       }
+      if (noticeTitleCache[id]) {
+        delete noticeTitleCache[id];
+        saveNoticeTitleCache();
+      }
       pendingDeleteId = null;
       updateSaveButtonState(strings);
       renderSavedNotices(strings);
@@ -2017,6 +2331,8 @@
         setBanner(savedStorageStatus, msg, "error");
         return;
       }
+      noticeTitleCache = {};
+      saveNoticeTitleCache();
       pendingDeleteId = null;
       pendingDeleteAll = false;
       deleteAllConfirm.hidden = true;
@@ -2037,7 +2353,15 @@
 
     deleteAllYesBtn.addEventListener("click", deleteAllSavedNotices);
 
-    function createSavedNoticeElement(item, strings) {
+    function getSavedNoticeSourceTitle(item) {
+      return (
+        (item.card?.what_it_is && item.card.what_it_is.trim()) ||
+        (item.card?.action_required && item.card.action_required.trim()) ||
+        null
+      );
+    }
+
+    function createSavedNoticeElement(item, strings, titleElementsToTranslate) {
       const fallback = I18N["en-IN"];
       const isDone = Boolean(item.done);
       const li = document.createElement("li");
@@ -2057,10 +2381,21 @@
       const titleEl = document.createElement("p");
       titleEl.className = "saved-item-title";
       titleEl.setAttribute("dir", "auto");
-      titleEl.textContent =
-        (item.card?.what_it_is && item.card.what_it_is.trim()) ||
-        (item.card?.action_required && item.card.action_required.trim()) ||
-        (strings.notMentioned || fallback.notMentioned);
+      const sourceTitle = getSavedNoticeSourceTitle(item);
+      const cachedTitle = noticeTitleCache[item.id]?.[currentLang];
+      if (cachedTitle) {
+        titleEl.textContent = cachedTitle;
+      } else if (sourceTitle) {
+        titleEl.textContent = sourceTitle;
+        if (
+          titleElementsToTranslate &&
+          !shouldSkipTranslation(sourceTitle, currentLang, item.source_language || "auto")
+        ) {
+          titleElementsToTranslate.push({ item, sourceTitle, titleEl });
+        }
+      } else {
+        titleEl.textContent = strings.notMentioned || fallback.notMentioned;
+      }
       top.appendChild(titleEl);
       li.appendChild(top);
 
@@ -2172,12 +2507,60 @@
       return li;
     }
 
+    async function translateSavedNoticeTitles(entries, langCode) {
+      if (activeSavedTitleController) {
+        activeSavedTitleController.abort();
+        activeSavedTitleController = null;
+      }
+      if (!entries.length) return;
+
+      const reqId = ++savedTitleTranslateReqId;
+      const controller = new AbortController();
+      activeSavedTitleController = controller;
+      let cacheDirty = false;
+
+      await Promise.all(
+        entries.map(async ({ item, sourceTitle, titleEl }) => {
+          try {
+            const translated = await translateString(
+              sourceTitle,
+              langCode,
+              item.source_language || "auto",
+              { signal: controller.signal }
+            );
+            if (reqId !== savedTitleTranslateReqId || controller.signal.aborted) return;
+            if (translated && translated.trim()) {
+              const clean = translated.trim();
+              if (!noticeTitleCache[item.id] || typeof noticeTitleCache[item.id] !== "object") {
+                noticeTitleCache[item.id] = {};
+              }
+              noticeTitleCache[item.id][langCode] = clean;
+              cacheDirty = true;
+              titleEl.textContent = clean;
+            }
+          } catch (error) {
+            if (error?.name === "AbortError" || controller.signal.aborted) return;
+            // Fallback: keep source/English title and do not cache failure
+            titleEl.textContent = sourceTitle;
+          }
+        })
+      );
+
+      if (cacheDirty) {
+        saveNoticeTitleCache();
+      }
+      if (reqId === savedTitleTranslateReqId) {
+        activeSavedTitleController = null;
+      }
+    }
+
     function renderSavedNotices(uiStringsOverride = null) {
       const strings = uiStringsOverride || getUiStrings(currentLang);
       const fallback = I18N["en-IN"];
       const { notices, error } = readSavedNotices();
       const activeNotices = sortSavedNotices(notices.filter((item) => !item.done));
       const doneNotices = sortSavedNotices(notices.filter((item) => Boolean(item.done)));
+      const titleElementsToTranslate = [];
 
       updateSavedTabLabel(activeNotices.length, strings);
 
@@ -2203,7 +2586,7 @@
         savedEmpty.hidden = true;
         savedList.hidden = false;
         for (const item of activeNotices) {
-          savedList.appendChild(createSavedNoticeElement(item, strings));
+          savedList.appendChild(createSavedNoticeElement(item, strings, titleElementsToTranslate));
         }
       }
 
@@ -2214,9 +2597,11 @@
       } else {
         savedDoneSection.hidden = false;
         for (const item of doneNotices) {
-          savedDoneList.appendChild(createSavedNoticeElement(item, strings));
+          savedDoneList.appendChild(createSavedNoticeElement(item, strings, titleElementsToTranslate));
         }
       }
+
+      translateSavedNoticeTitles(titleElementsToTranslate, currentLang);
     }
 
     // Script detection & chunking for /api/translate (500-char limit)
@@ -2686,12 +3071,13 @@
         if (!cardResult.hasFailures) {
           cardCache[langCode] = cardResult.card;
         }
+        applyUiStringsToPage(uiResult.strings);
         renderActionCard(cardResult.card, langCode, uiResult.strings);
 
         if (uiResult.hasFailures || cardResult.hasFailures) {
           setBanner(
             translateStatusEl,
-            "Some text could not be translated and is shown in English.",
+            uiResult.strings.partialTranslateError || I18N["en-IN"].partialTranslateError,
             "error"
           );
           translateErrorWrap.hidden = false;
@@ -2706,7 +3092,7 @@
         renderActionCard(sourceCard, langCode, getUiStrings(langCode));
         setBanner(
           translateStatusEl,
-          error.message || "Could not translate card. Showing original extracted text.",
+          error.message || getUiStrings(langCode).translateCardError || I18N["en-IN"].translateCardError,
           "error"
         );
         translateErrorWrap.hidden = false;
@@ -2738,14 +3124,11 @@
       saveLanguage(lang);
       syncTargetLangSelects(lang);
       updateAudioAvailability(lang);
+      applyUiLanguage(lang);
       if (sourceCard) {
         showCardInLanguage(lang);
-      } else {
-        currentLang = lang;
-        updateSavedTabLabel(countActiveNotices(readSavedNotices().notices));
-        if (!panelSaved.hidden) {
-          renderSavedNotices();
-        }
+      } else if (!panelSaved.hidden) {
+        renderSavedNotices();
       }
     }
 
@@ -3073,10 +3456,10 @@
         setBanner(speakStatusEl, "", "");
 
         await audioPlayer.play().catch(() => {
-          setBanner(speakStatusEl, "Audio ready. Tap play below to listen.", "info");
+          setBanner(speakStatusEl, strings.audioReadyInfo || I18N["en-IN"].audioReadyInfo, "info");
         });
       } catch (error) {
-        setBanner(speakStatusEl, error.message || "Could not generate audio.", "error");
+        setBanner(speakStatusEl, error.message || strings.audioError || I18N["en-IN"].audioError, "error");
       } finally {
         isSpeaking = false;
         listenBtn.disabled = isTranslating;
@@ -3191,13 +3574,16 @@
         currentPreviewUrl = null;
       }
 
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+
       if (!isSupportedImageFile(file)) {
         previewBox.hidden = true;
-        setBanner(extractStatusEl, "Please choose a JPG or PNG image.", "error");
+        setBanner(extractStatusEl, strings.chooseJpgPngError || fallback.chooseJpgPngError, "error");
         return;
       }
 
-      setBanner(extractStatusEl, "Preparing image...", "loading");
+      setBanner(extractStatusEl, strings.preparingImage || fallback.preparingImage, "loading");
 
       try {
         const { blob, mimeType, wasCompressed } = await compressImageUnderLimit(file);
@@ -3212,14 +3598,14 @@
         previewImg.src = currentPreviewUrl;
         previewBox.hidden = false;
         previewMeta.textContent = wasCompressed
-          ? `Original: ${formatBytes(file.size)} → Compressed: ${formatBytes(blob.size)} (under 3 MB)`
-          : `Ready: ${formatBytes(blob.size)} (${mimeType === "image/png" ? "PNG" : "JPG"})`;
+          ? `${strings.previewOriginal || fallback.previewOriginal}: ${formatBytes(file.size)} → ${strings.previewCompressed || fallback.previewCompressed}: ${formatBytes(blob.size)}`
+          : `${strings.previewReady || fallback.previewReady}: ${formatBytes(blob.size)} (${mimeType === "image/png" ? "PNG" : "JPG"})`;
 
         extractBtn.disabled = false;
         setBanner(extractStatusEl, "", "");
       } catch (error) {
         previewBox.hidden = true;
-        setBanner(extractStatusEl, error.message || "Could not prepare image.", "error");
+        setBanner(extractStatusEl, error.message || strings.somethingWentWrong || fallback.somethingWentWrong, "error");
       }
     }
 
@@ -3254,9 +3640,11 @@
 
     extractForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
 
       if (!preparedImage) {
-        setBanner(extractStatusEl, "Please upload a JPG or PNG photo first.", "error");
+        setBanner(extractStatusEl, strings.uploadPhotoFirstError || fallback.uploadPhotoFirstError, "error");
         return;
       }
 
@@ -3271,7 +3659,7 @@
       takePhotoBtn.disabled = true;
 
       try {
-        setBanner(extractStatusEl, "Uploading photo and reading notice...", "loading");
+        setBanner(extractStatusEl, strings.uploadingReading || fallback.uploadingReading, "loading");
 
         const startResponse = await fetch("/api/extract-start", {
           method: "POST",
@@ -3315,7 +3703,7 @@
             setBanner(
               extractStatusEl,
               jobStatus === "partially_completed"
-                ? "Notice read with partial results."
+                ? (strings.partialResults || fallback.partialResults)
                 : "",
               jobStatus === "partially_completed" ? "info" : ""
             );
@@ -3331,13 +3719,13 @@
             throw new Error(statusData?.error || `Extraction job ${jobStatus}.`);
           }
 
-          setBanner(extractStatusEl, `Reading notice (${jobStatus || "processing"})...`, "loading");
+          setBanner(extractStatusEl, `${strings.readingNotice || fallback.readingNotice} (${jobStatus || "processing"})`, "loading");
         }
 
-        throw new Error("Reading the notice is taking longer than expected. Please try again.");
+        throw new Error(strings.readingTimeout || fallback.readingTimeout);
       } catch (error) {
         if (error?.name !== "AbortError") {
-          setBanner(extractStatusEl, error.message || "Something went wrong.", "error");
+          setBanner(extractStatusEl, error.message || strings.somethingWentWrong || fallback.somethingWentWrong, "error");
         }
       } finally {
         if (activePollController === controller) {
@@ -3356,10 +3744,12 @@
 
     textForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
 
       const text = textInput.value.trim();
       if (!text) {
-        setBanner(textStatusEl, "Please paste some notice text first.", "error");
+        setBanner(textStatusEl, strings.pasteTextFirstError || fallback.pasteTextFirstError, "error");
         return;
       }
 
@@ -3369,7 +3759,7 @@
       }
 
       analyzeBtn.disabled = true;
-      setBanner(textStatusEl, "Analyzing notice text...", "loading");
+      setBanner(textStatusEl, strings.analyzingText || fallback.analyzingText, "loading");
 
       try {
         const response = await fetch("/api/extract-text", {
@@ -3384,7 +3774,7 @@
         }
 
         if (!data?.action_card || typeof data.action_card !== "object") {
-          throw new Error("Could not build an action card from this text.");
+          throw new Error(strings.couldNotBuildCard || fallback.couldNotBuildCard);
         }
 
         setBanner(textStatusEl, "", "");
@@ -3394,7 +3784,7 @@
           data.source_language || "en-IN"
         );
       } catch (error) {
-        setBanner(textStatusEl, error.message || "Something went wrong.", "error");
+        setBanner(textStatusEl, error.message || strings.somethingWentWrong || fallback.somethingWentWrong, "error");
       } finally {
         analyzeBtn.disabled = false;
       }
