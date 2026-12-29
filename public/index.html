@@ -40,6 +40,10 @@
       --radius-sm: 10px;
     }
 
+    html.large-text {
+      font-size: 120%;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -109,6 +113,12 @@
 
     .util-btn:hover:not(:disabled) {
       background: #e2e8f0;
+    }
+
+    .util-btn.is-active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
     }
 
     .util-btn[hidden] {
@@ -182,7 +192,9 @@
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
       line-height: 1.2;
+      overflow-wrap: anywhere;
       word-break: break-word;
+      min-width: 0;
       min-height: 44px;
     }
 
@@ -425,7 +437,9 @@
       font-size: 0.74rem;
       font-weight: 700;
       line-height: 1.4;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
 
     .deadline-badge[hidden] {
@@ -715,6 +729,7 @@
 
     .saved-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -726,6 +741,7 @@
       font-size: 1.02rem;
       font-weight: 700;
       color: var(--text);
+      overflow-wrap: break-word;
     }
 
     .saved-empty {
@@ -982,6 +998,10 @@
         grid-template-columns: 1fr;
       }
 
+      html.large-text .tabs {
+        grid-template-columns: 1fr;
+      }
+
       .card-grid-two {
         grid-template-columns: 1fr;
       }
@@ -1015,6 +1035,10 @@
       <h1>Notice Reader</h1>
       <p class="subtitle">Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.</p>
       <div class="header-utils">
+        <button id="large-text-btn" class="util-btn" type="button" aria-pressed="false">
+          <span aria-hidden="true">A+</span>
+          <span id="large-text-label" dir="auto">Large text</span>
+        </button>
         <button id="install-btn" class="util-btn install-btn" type="button" hidden>
           <span aria-hidden="true">📲</span>
           <span id="install-btn-label" dir="auto">Install app</span>
@@ -1216,8 +1240,9 @@
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
     const LANG_STORAGE_KEY = "notice_reader_lang";
-    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v4";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v5";
     const IOS_HINT_DISMISSED_KEY = "notice_reader_ios_hint_dismissed";
+    const LARGE_TEXT_STORAGE_KEY = "notice_reader_large_text";
     const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
 
     const {
@@ -1269,6 +1294,7 @@
         confirmDeleteAllMsg: "Delete all saved notices? This cannot be undone.",
         installApp: "Install app",
         iosInstallHint: "To install on iPhone: tap Share, then \"Add to Home Screen\".",
+        largeText: "Large text",
       },
       "hi-IN": {
         name: "Hindi",
@@ -1311,6 +1337,7 @@
         confirmDeleteAllMsg: "क्या सभी सहेजे गए नोटिस हटाने हैं? इसे वापस नहीं लाया जा सकता।",
         installApp: "ऐप इंस्टॉल करें",
         iosInstallHint: "iPhone पर इंस्टॉल करने के लिए Share दबाएं, फिर \"Add to Home Screen\" चुनें।",
+        largeText: "बड़ा टेक्स्ट",
       },
       "te-IN": {
         name: "Telugu",
@@ -1353,8 +1380,13 @@
         confirmDeleteAllMsg: "సేవ్ చేసిన నోటీసులన్నీ తొలగించాలా? దీనిని తిరిగి పొందలేము.",
         installApp: "యాప్ ఇన్‌స్టాల్ చేయండి",
         iosInstallHint: "iPhoneలో ఇన్‌స్టాల్ చేయడానికి Share నొక్కి, \"Add to Home Screen\" ఎంచుకోండి.",
+        largeText: "పెద్ద అక్షరాలు",
       },
     };
+
+    // Elements - Large text toggle
+    const largeTextBtn = document.getElementById("large-text-btn");
+    const largeTextLabel = document.getElementById("large-text-label");
 
     // Elements - Install prompt
     const installBtn = document.getElementById("install-btn");
@@ -1502,6 +1534,7 @@
       "confirmDeleteAllMsg",
       "installApp",
       "iosInstallHint",
+      "largeText",
     ];
 
     function loadUiStringsCache() {
@@ -1816,6 +1849,7 @@
       const fallback = I18N["en-IN"];
       installBtnLabel.textContent = strings.installApp || fallback.installApp;
       iosInstallText.textContent = strings.iosInstallHint || fallback.iosInstallHint;
+      largeTextLabel.textContent = strings.largeText || fallback.largeText;
     }
 
     function updateSavedTabLabel(activeCount, uiStringsOverride = null) {
@@ -3435,6 +3469,38 @@
         // Ignore storage errors
       }
     });
+
+    // Large text accessibility toggle (remembers choice in localStorage)
+    function applyLargeText(enabled) {
+      const isOn = Boolean(enabled);
+      document.documentElement.classList.toggle("large-text", isOn);
+      largeTextBtn.classList.toggle("is-active", isOn);
+      largeTextBtn.setAttribute("aria-pressed", String(isOn));
+    }
+
+    function loadLargeTextPreference() {
+      try {
+        return localStorage.getItem(LARGE_TEXT_STORAGE_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function saveLargeTextPreference(enabled) {
+      try {
+        localStorage.setItem(LARGE_TEXT_STORAGE_KEY, enabled ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    largeTextBtn.addEventListener("click", () => {
+      const next = !document.documentElement.classList.contains("large-text");
+      applyLargeText(next);
+      saveLargeTextPreference(next);
+    });
+
+    applyLargeText(loadLargeTextPreference());
 
     setupInstallUi();
 
