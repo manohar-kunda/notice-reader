@@ -12,46 +12,109 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-secondary: #334155;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f5f7fa;
-      color: #1a1f2c;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
+      -webkit-tap-highlight-color: transparent;
     }
 
     main {
       width: 100%;
       max-width: 560px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
       align-self: flex-start;
-      margin-top: 24px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-top: 8px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    header {
+      margin-bottom: 16px;
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      line-height: 1.25;
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
     }
 
     .subtitle {
-      margin: 0 0 16px;
-      font-size: 0.95rem;
-      color: #64748b;
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
       line-height: 1.45;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 4px;
+      background: var(--bg);
+      border-radius: 11px;
+    }
+
+    .tab-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+    }
+
+    .panel[hidden] {
+      display: none;
     }
 
     label {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 6px;
     }
 
@@ -60,48 +123,59 @@
     button {
       width: 100%;
       font: inherit;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
     }
 
     textarea {
-      min-height: 150px;
+      min-height: 140px;
       padding: 12px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border-strong);
       resize: vertical;
       line-height: 1.45;
+      color: var(--text);
+      background: var(--surface);
     }
 
     textarea:focus,
     select:focus,
     button:focus-visible {
       outline: 2px solid #2563eb;
-      outline-offset: 1px;
+      outline-offset: 2px;
     }
 
     .meta {
-      margin: 6px 0 16px;
-      font-size: 0.85rem;
-      color: #64748b;
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
       text-align: right;
     }
 
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     select {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
+      padding: 11px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
     }
 
     button {
       padding: 12px 16px;
       border: none;
-      background: #1d4ed8;
+      background: var(--primary);
       color: #ffffff;
+      font-size: 0.96rem;
       font-weight: 600;
       cursor: pointer;
+      min-height: 46px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
     }
 
     button:disabled {
@@ -109,56 +183,480 @@
       cursor: not-allowed;
     }
 
-    .status {
-      margin-top: 12px;
+    .upload-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .secondary-btn {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 12px;
       font-size: 0.9rem;
-      min-height: 1.25em;
     }
 
-    .status.loading {
-      color: #1d4ed8;
+    .secondary-btn:hover:not(:disabled) {
+      background: #e2e8f0;
     }
 
-    .status.error {
-      color: #b91c1c;
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
-    .translated {
-      margin-top: 14px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      word-break: break-word;
-    }
-
-    .translated-label {
-      margin: 0 0 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .translated-text {
+    .hint {
       margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+    }
+
+    .preview-box img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 7px;
+      background: #0f172a08;
+    }
+
+    .preview-meta {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Status / Loading / Error Banners */
+    .status-banner {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-banner[hidden] {
+      display: none;
+    }
+
+    .status-banner.loading {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #1e3a8a;
+    }
+
+    .status-banner.error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .status-banner.info {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Action Card */
+    .card-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-section[hidden] {
+      display: none;
+    }
+
+    .card-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-toolbar-label {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .lang-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg);
+      border-radius: 10px;
+    }
+
+    .lang-pill {
+      padding: 8px 6px;
+      min-height: 38px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-pill:hover:not(:disabled):not(.active) {
+      background: #e2e8f0;
+    }
+
+    .lang-pill.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .lang-pill:disabled {
+      background: transparent;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .verify-banner {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      background: var(--danger-bg);
+      border-bottom: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .verify-banner[hidden] {
+      display: none;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-row {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-row:last-child {
+      border-bottom: none;
+    }
+
+    .card-row-hero {
+      background: var(--primary-soft);
+      border-bottom-color: var(--primary-border);
+    }
+
+    .card-grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-grid-two .card-row {
+      border-bottom: none;
+    }
+
+    .card-grid-two .card-row:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .card-eyebrow {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .card-eyebrow[hidden] {
+      display: none;
+    }
+
+    .card-label {
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .card-row-hero .card-label {
+      color: #1e40af;
+    }
+
+    .card-value {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-word;
       white-space: pre-wrap;
+    }
+
+    .card-row-hero .card-value {
+      font-size: 1.08rem;
+      font-weight: 600;
+    }
+
+    .card-value.is-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .card-value.is-deadline:not(.is-empty) {
+      color: var(--amber-text);
+      font-weight: 700;
+    }
+
+    .card-value.is-amount:not(.is-empty) {
+      color: var(--text);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .card-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .card-list li {
+      margin-bottom: 4px;
+    }
+
+    .card-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-footer {
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    .listen-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      font-size: 1rem;
+      background: #0f766e;
+    }
+
+    .listen-btn:hover:not(:disabled) {
+      background: #0d5f59;
+    }
+
+    .listen-btn:disabled {
+      background: #94a3b8;
+    }
+
+    .listen-btn.is-playing {
+      background: #b91c1c;
+    }
+
+    .listen-btn.is-playing:hover:not(:disabled) {
+      background: #991b1b;
+    }
+
+    .card-status {
+      margin-top: 10px;
+    }
+
+    .retry-btn {
+      margin-top: 8px;
+      width: auto;
+      padding: 7px 14px;
+      min-height: 36px;
+      font-size: 0.85rem;
+      background: var(--surface);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .retry-btn:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .card-footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .card-footer-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .card-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+
+    .card-action-btn[hidden] {
+      display: none;
+    }
+
+    .card-action-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .card-action-btn:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .whatsapp-btn {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .whatsapp-btn:hover {
+      background: #15803d;
+    }
+
+    .card-disclaimer {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .audio-wrap {
+      margin-top: 10px;
+    }
+
+    .audio-wrap[hidden] {
+      display: none;
     }
 
     audio {
       width: 100%;
-      margin-top: 14px;
+      display: block;
     }
 
-    @media (max-width: 480px) {
+    .translating-overlay {
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
+    }
+
+    @media (max-width: 440px) {
       body {
-        padding: 12px;
+        padding: 10px;
       }
 
       main {
-        padding: 18px;
-        margin-top: 8px;
+        padding: 16px;
+        margin-top: 4px;
+      }
+
+      .upload-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid-two {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid-two .card-row:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-footer-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 24px 16px;
+      }
+
+      main {
+        padding: 24px;
+        margin-top: 16px;
       }
     }
   </style>
@@ -166,68 +664,391 @@
 
 <body>
   <main>
-    <h1>Notice Reader</h1>
-    <p class="subtitle">Paste a notice, choose a language, and hear it read aloud.</p>
+    <header>
+      <h1>Notice Reader</h1>
+      <p class="subtitle">Upload a notice photo or paste text to get a clear action card in Telugu, Hindi, or English.</p>
+    </header>
 
-    <form id="reader-form" novalidate>
-      <div class="field">
-        <label for="notice-text">Notice text</label>
-        <textarea id="notice-text" name="text" maxlength="500"
-          placeholder="Paste or type a notice (up to 500 characters)..." required></textarea>
-        <div class="meta"><span id="char-count">0</span> / 500</div>
-      </div>
-
-      <div class="field">
-        <label for="language">Language</label>
-        <select id="language" name="language_code">
-          <option value="te-IN">Telugu (te-IN)</option>
-          <option value="hi-IN">Hindi (hi-IN)</option>
-          <option value="en-IN" selected>English (en-IN)</option>
-        </select>
-      </div>
-
-      <button id="read-btn" type="submit">Read aloud</button>
-    </form>
-
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-    <div id="translated-box" class="translated" hidden>
-      <p class="translated-label">Translated text</p>
-      <p id="translated-text" class="translated-text"></p>
+    <div class="tabs" role="tablist" aria-label="Input mode">
+      <button id="tab-photo" class="tab-btn active" type="button" role="tab" aria-selected="true"
+        aria-controls="panel-photo">Upload photo</button>
+      <button id="tab-text" class="tab-btn" type="button" role="tab" aria-selected="false"
+        aria-controls="panel-text">Paste text</button>
     </div>
-    <audio id="audio-player" controls hidden></audio>
+
+    <section id="panel-photo" class="panel" role="tabpanel" aria-labelledby="tab-photo">
+      <form id="extract-form" novalidate>
+        <div class="field">
+          <label for="notice-photo">Notice photo (JPG or PNG)</label>
+          <input id="notice-photo" class="file-input-hidden" type="file" accept="image/jpeg,image/png" />
+          <input id="notice-camera" class="file-input-hidden" type="file" accept="image/jpeg,image/png"
+            capture="environment" />
+
+          <div class="upload-actions">
+            <button id="choose-photo-btn" class="secondary-btn" type="button">Choose JPG / PNG</button>
+            <button id="take-photo-btn" class="secondary-btn" type="button">Take photo</button>
+          </div>
+          <p class="hint">Images are compressed in your browser to under 3 MB before upload.</p>
+
+          <div id="preview-box" class="preview-box" hidden>
+            <img id="preview-img" alt="Selected notice preview" />
+            <p id="preview-meta" class="preview-meta"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="extract-language">Document language</label>
+          <select id="extract-language" name="language">
+            <option value="indic" selected>Auto / Indic (default)</option>
+            <option value="en-IN">English (en-IN)</option>
+            <option value="hi-IN">Hindi (hi-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="photo-target-lang">Show card in</label>
+          <select id="photo-target-lang">
+            <option value="en-IN" selected>English</option>
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+          </select>
+        </div>
+
+        <button id="extract-btn" type="submit" disabled>Extract action card</button>
+      </form>
+
+      <div id="extract-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="panel-text" class="panel" role="tabpanel" aria-labelledby="tab-text" hidden>
+      <form id="text-form" novalidate>
+        <div class="field">
+          <label for="notice-text">Notice text</label>
+          <textarea id="notice-text" name="text" maxlength="4000"
+            placeholder="Paste a notice, bill message, bank alert, or official letter..." required></textarea>
+          <div class="meta"><span id="char-count">0</span> / 4000</div>
+        </div>
+
+        <div class="field">
+          <label for="text-target-lang">Show card in</label>
+          <select id="text-target-lang">
+            <option value="en-IN" selected>English</option>
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+          </select>
+        </div>
+
+        <button id="analyze-btn" type="submit">Create action card</button>
+      </form>
+
+      <div id="text-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="card-section" class="card-section" aria-live="polite" hidden>
+      <div class="card-toolbar">
+        <p class="card-toolbar-label" id="card-toolbar-label">Action card language</p>
+        <div class="lang-pills" role="group" aria-labelledby="card-toolbar-label">
+          <button type="button" class="lang-pill active" data-lang="en-IN" aria-pressed="true">English</button>
+          <button type="button" class="lang-pill" data-lang="hi-IN" aria-pressed="false">हिन्दी</button>
+          <button type="button" class="lang-pill" data-lang="te-IN" aria-pressed="false">తెలుగు</button>
+        </div>
+      </div>
+
+      <div id="translate-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+      <div id="translate-error-wrap" hidden>
+        <button id="retry-translate-btn" class="retry-btn" type="button">Retry translation</button>
+      </div>
+
+      <article id="action-card" class="action-card">
+        <div id="verify-banner" class="verify-banner" role="alert" hidden>
+          <span aria-hidden="true">⚠</span>
+          <span id="verify-banner-text"></span>
+        </div>
+
+        <div class="card-body">
+          <div class="card-row card-row-hero">
+            <span id="card-sender" class="card-eyebrow" hidden></span>
+            <p class="card-label" id="lbl-what">What is this</p>
+            <p class="card-value" id="val-what"></p>
+          </div>
+
+          <div class="card-row">
+            <p class="card-label" id="lbl-action">What you must do</p>
+            <p class="card-value" id="val-action"></p>
+          </div>
+
+          <div class="card-grid-two">
+            <div class="card-row">
+              <p class="card-label" id="lbl-deadline">Deadline</p>
+              <p class="card-value is-deadline" id="val-deadline"></p>
+            </div>
+            <div class="card-row">
+              <p class="card-label" id="lbl-amount">Amount</p>
+              <p class="card-value is-amount" id="val-amount"></p>
+            </div>
+          </div>
+
+          <div class="card-row">
+            <p class="card-label" id="lbl-carry">Carry these</p>
+            <p class="card-value" id="val-carry-empty"></p>
+            <ul class="card-list" id="val-carry-list" hidden></ul>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button id="listen-btn" class="listen-btn" type="button">
+            <span id="listen-icon" aria-hidden="true">🔊</span>
+            <span id="listen-label">Listen</span>
+          </button>
+
+          <div id="card-footer-actions" class="card-footer-actions single">
+            <a id="whatsapp-btn" class="card-action-btn whatsapp-btn" href="https://wa.me/" target="_blank"
+              rel="noopener noreferrer">
+              <span aria-hidden="true">💬</span>
+              <span id="whatsapp-label">Share on WhatsApp</span>
+            </a>
+            <button id="reminder-btn" class="card-action-btn" type="button" hidden>
+              <span aria-hidden="true">📅</span>
+              <span id="reminder-label">Add reminder</span>
+            </button>
+          </div>
+
+          <div id="speak-status" class="status-banner card-status" role="status" aria-live="polite" hidden></div>
+
+          <div id="audio-wrap" class="audio-wrap" hidden>
+            <audio id="audio-player" controls></audio>
+          </div>
+
+          <p id="card-disclaimer" class="card-disclaimer">Check important details against the original notice.</p>
+        </div>
+      </article>
+    </section>
   </main>
 
   <script>
-    const form = document.getElementById("reader-form");
+    const MAX_COMPRESSED_BYTES = 2.8 * 1024 * 1024;
+    const HARD_LIMIT_BYTES = 3 * 1024 * 1024;
+    const POLL_INTERVAL_MS = 2000;
+    const MAX_POLL_ATTEMPTS = 60;
+    const TRANSLATE_CHUNK_LIMIT = 480; // Safely under /api/translate's 500-char limit
+    const SPEAK_MAX_LENGTH = 2500;
+    const TEXT_MAX_LENGTH = 4000;
+
+    const I18N = {
+      "en-IN": {
+        name: "English",
+        what: "What is this",
+        action: "What you must do",
+        deadline: "Deadline",
+        amount: "Amount",
+        carry: "Carry these",
+        notMentioned: "Not mentioned",
+        listen: "Listen",
+        stop: "Stop",
+        shareWhatsapp: "Share on WhatsApp",
+        addReminder: "Add reminder",
+        disclaimer: "Check important details against the original notice.",
+        generatingAudio: "Generating audio...",
+        translating: "Translating card to English...",
+        verifyWarning: "Check with the sender through an official number before paying or sharing anything.",
+      },
+      "hi-IN": {
+        name: "Hindi",
+        what: "यह क्या है",
+        action: "आपको क्या करना है",
+        deadline: "अंतिम तिथि",
+        amount: "राशि",
+        carry: "ये साथ लाएं",
+        notMentioned: "उल्लेख नहीं है",
+        listen: "सुनें",
+        stop: "रोकें",
+        shareWhatsapp: "WhatsApp पर साझा करें",
+        addReminder: "रिमाइंडर जोड़ें",
+        disclaimer: "महत्वपूर्ण जानकारी मूल नोटिस से मिलाकर जांच लें।",
+        generatingAudio: "ऑडियो तैयार हो रहा है...",
+        translating: "कार्ड का हिन्दी में अनुवाद हो रहा है...",
+        verifyWarning: "भुगतान करने या कुछ भी साझा करने से पहले आधिकारिक नंबर के माध्यम से भेजने वाले से जांच लें।",
+      },
+      "te-IN": {
+        name: "Telugu",
+        what: "ఇది ఏమిటి",
+        action: "మీరు ఏమి చేయాలి",
+        deadline: "చివరి తేదీ",
+        amount: "మొత్తం",
+        carry: "వీటిని తీసుకెళ్లండి",
+        notMentioned: "పేర్కొనబడలేదు",
+        listen: "వినండి",
+        stop: "ఆపండి",
+        shareWhatsapp: "WhatsApp లో షేర్ చేయండి",
+        addReminder: "రిమైండర్ జోడించండి",
+        disclaimer: "ముఖ్యమైన వివరాలను అసలు నోటీసుతో సరిచూసుకోండి.",
+        generatingAudio: "ఆడియో సిద్ధమవుతోంది...",
+        translating: "కార్డును తెలుగులోకి అనువదిస్తున్నాము...",
+        verifyWarning: "చెల్లించే ముందు లేదా ఏదైనా పంచుకునే ముందు అధికారిక నంబర్ ద్వారా పంపిన వారితో నిర్ధారించుకోండి.",
+      },
+    };
+
+    // Elements - Tabs
+    const tabPhoto = document.getElementById("tab-photo");
+    const tabText = document.getElementById("tab-text");
+    const panelPhoto = document.getElementById("panel-photo");
+    const panelText = document.getElementById("panel-text");
+
+    // Elements - Photo form
+    const extractForm = document.getElementById("extract-form");
+    const photoInput = document.getElementById("notice-photo");
+    const cameraInput = document.getElementById("notice-camera");
+    const choosePhotoBtn = document.getElementById("choose-photo-btn");
+    const takePhotoBtn = document.getElementById("take-photo-btn");
+    const previewBox = document.getElementById("preview-box");
+    const previewImg = document.getElementById("preview-img");
+    const previewMeta = document.getElementById("preview-meta");
+    const extractLanguage = document.getElementById("extract-language");
+    const photoTargetLang = document.getElementById("photo-target-lang");
+    const extractBtn = document.getElementById("extract-btn");
+    const extractStatusEl = document.getElementById("extract-status");
+
+    // Elements - Text form
+    const textForm = document.getElementById("text-form");
     const textInput = document.getElementById("notice-text");
     const charCount = document.getElementById("char-count");
-    const languageSelect = document.getElementById("language");
-    const readBtn = document.getElementById("read-btn");
-    const statusEl = document.getElementById("status");
-    const translatedBox = document.getElementById("translated-box");
-    const translatedTextEl = document.getElementById("translated-text");
+    const textTargetLang = document.getElementById("text-target-lang");
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const textStatusEl = document.getElementById("text-status");
+
+    // Elements - Action Card
+    const cardSection = document.getElementById("card-section");
+    const actionCardEl = document.getElementById("action-card");
+    const langPills = Array.from(document.querySelectorAll(".lang-pill"));
+    const translateStatusEl = document.getElementById("translate-status");
+    const translateErrorWrap = document.getElementById("translate-error-wrap");
+    const retryTranslateBtn = document.getElementById("retry-translate-btn");
+    const verifyBanner = document.getElementById("verify-banner");
+    const verifyBannerText = document.getElementById("verify-banner-text");
+    const cardSender = document.getElementById("card-sender");
+    const lblWhat = document.getElementById("lbl-what");
+    const valWhat = document.getElementById("val-what");
+    const lblAction = document.getElementById("lbl-action");
+    const valAction = document.getElementById("val-action");
+    const lblDeadline = document.getElementById("lbl-deadline");
+    const valDeadline = document.getElementById("val-deadline");
+    const lblAmount = document.getElementById("lbl-amount");
+    const valAmount = document.getElementById("val-amount");
+    const lblCarry = document.getElementById("lbl-carry");
+    const valCarryEmpty = document.getElementById("val-carry-empty");
+    const valCarryList = document.getElementById("val-carry-list");
+    const listenBtn = document.getElementById("listen-btn");
+    const listenIcon = document.getElementById("listen-icon");
+    const listenLabel = document.getElementById("listen-label");
+    const cardFooterActions = document.getElementById("card-footer-actions");
+    const whatsappBtn = document.getElementById("whatsapp-btn");
+    const whatsappLabel = document.getElementById("whatsapp-label");
+    const reminderBtn = document.getElementById("reminder-btn");
+    const reminderLabel = document.getElementById("reminder-label");
+    const cardDisclaimer = document.getElementById("card-disclaimer");
+    const speakStatusEl = document.getElementById("speak-status");
+    const audioWrap = document.getElementById("audio-wrap");
     const audioPlayer = document.getElementById("audio-player");
 
+    // State
+    let preparedImage = null;
+    let currentPreviewUrl = null;
+    let activePollController = null;
+    let sourceCard = null;
+    let currentLang = "en-IN";
+    let cardCache = {};
+    let displayedCard = null;
     let currentAudioUrl = null;
+    let currentAudioLang = null;
+    let isTranslating = false;
+    let isSpeaking = false;
+    let translateRequestId = 0;
 
-    function setStatus(message, type) {
-      statusEl.textContent = message;
-      statusEl.className = type ? `status ${type}` : "status";
+    // Helpers
+    function setBanner(el, message, type) {
+      el.innerHTML = "";
+      if (!message) {
+        el.hidden = true;
+        el.className = el.id === "speak-status" ? "status-banner card-status" : "status-banner";
+        return;
+      }
+      if (type === "loading") {
+        const spinner = document.createElement("span");
+        spinner.className = "spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        el.appendChild(spinner);
+      }
+      const textNode = document.createElement("span");
+      textNode.textContent = message;
+      el.appendChild(textNode);
+      el.className = el.id === "speak-status"
+        ? `status-banner card-status ${type}`
+        : `status-banner ${type}`;
+      el.hidden = false;
     }
 
-    function clearOutput() {
-      setStatus("", "");
-      translatedTextEl.textContent = "";
-      translatedBox.hidden = true;
+    function formatBytes(bytes) {
+      if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(0)} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function syncTargetLangSelects(langCode) {
+      if (photoTargetLang.value !== langCode) {
+        photoTargetLang.value = langCode;
+      }
+      if (textTargetLang.value !== langCode) {
+        textTargetLang.value = langCode;
+      }
+      for (const pill of langPills) {
+        const active = pill.dataset.lang === langCode;
+        pill.classList.toggle("active", active);
+        pill.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    function setLangPillsDisabled(disabled) {
+      for (const pill of langPills) {
+        pill.disabled = disabled;
+      }
+    }
+
+    function resetAudio() {
       audioPlayer.pause();
       audioPlayer.removeAttribute("src");
-      audioPlayer.hidden = true;
+      audioWrap.hidden = true;
       if (currentAudioUrl) {
         URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = null;
       }
+      currentAudioLang = null;
+      setBanner(speakStatusEl, "", "");
+      updateListenButton(false);
     }
 
+    function updateListenButton(playing) {
+      const strings = I18N[currentLang] || I18N["en-IN"];
+      listenBtn.classList.toggle("is-playing", playing);
+      listenIcon.textContent = playing ? "■" : "🔊";
+      listenLabel.textContent = playing ? strings.stop : strings.listen;
+    }
+
+    function switchTab(mode) {
+      const isPhoto = mode === "photo";
+      tabPhoto.classList.toggle("active", isPhoto);
+      tabPhoto.setAttribute("aria-selected", String(isPhoto));
+      tabText.classList.toggle("active", !isPhoto);
+      tabText.setAttribute("aria-selected", String(!isPhoto));
+      panelPhoto.hidden = !isPhoto;
+      panelText.hidden = isPhoto;
+    }
+
+    tabPhoto.addEventListener("click", () => switchTab("photo"));
+    tabText.addEventListener("click", () => switchTab("text"));
+
+    // Script detection & chunking for /api/translate (500-char limit)
     function shouldSkipTranslation(text, languageCode) {
       const hasDevanagari = /[\u0900-\u097F]/.test(text);
       const hasTelugu = /[\u0C00-\u0C7F]/.test(text);
@@ -245,101 +1066,907 @@
       return false;
     }
 
-    textInput.addEventListener("input", () => {
-      charCount.textContent = String(textInput.value.length);
-    });
+    function splitIntoChunks(text, maxLen = TRANSLATE_CHUNK_LIMIT) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return [];
+      if (trimmed.length <= maxLen) return [trimmed];
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+      const chunks = [];
+      let remaining = trimmed;
 
-      const text = textInput.value.trim();
-      const languageCode = languageSelect.value;
+      while (remaining.length > maxLen) {
+        const slice = remaining.slice(0, maxLen);
+        let splitIdx = Math.max(
+          slice.lastIndexOf("\n"),
+          slice.lastIndexOf(". "),
+          slice.lastIndexOf("। "),
+          slice.lastIndexOf("? "),
+          slice.lastIndexOf("! "),
+          slice.lastIndexOf("; "),
+          slice.lastIndexOf(", ")
+        );
+        if (splitIdx < Math.floor(maxLen * 0.4)) {
+          splitIdx = slice.lastIndexOf(" ");
+        }
+        if (splitIdx <= 0) {
+          splitIdx = maxLen;
+        } else {
+          // Keep trailing punctuation with the current chunk
+          const charAt = remaining[splitIdx];
+          if (charAt === "." || charAt === "।" || charAt === "?" || charAt === "!" || charAt === ";" || charAt === ",") {
+            splitIdx += 1;
+          }
+        }
+        const chunk = remaining.slice(0, splitIdx).trim();
+        if (chunk) chunks.push(chunk);
+        remaining = remaining.slice(splitIdx).trim();
+      }
 
-      clearOutput();
+      if (remaining) chunks.push(remaining);
+      return chunks;
+    }
 
-      if (!text) {
-        setStatus("Please enter some text to read.", "error");
+    async function translateString(text, targetLang) {
+      const cleaned = typeof text === "string" ? text.trim() : "";
+      if (!cleaned) return null;
+      if (shouldSkipTranslation(cleaned, targetLang)) return cleaned;
+
+      const chunks = splitIntoChunks(cleaned, TRANSLATE_CHUNK_LIMIT);
+      const translatedChunks = [];
+
+      for (const chunk of chunks) {
+        const response = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            input: chunk,
+            target_language_code: targetLang,
+          }),
+        });
+
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(data?.error || "Failed to translate notice card.");
+        }
+        if (!data?.translated_text) {
+          throw new Error("No translated text returned by translation service.");
+        }
+        translatedChunks.push(data.translated_text.trim());
+      }
+
+      return translatedChunks.join(" ");
+    }
+
+    async function translateCard(card, targetLang) {
+      const result = {
+        sender: card.sender || null,
+        what_it_is: card.what_it_is || null,
+        action_required: card.action_required || null,
+        deadline: card.deadline || null,
+        amount: card.amount || null,
+        documents_needed: Array.isArray(card.documents_needed) ? [...card.documents_needed] : null,
+        asks_for_otp_pin_or_link_payment: card.asks_for_otp_pin_or_link_payment === true,
+      };
+
+      const tasks = [];
+
+      for (const key of ["sender", "what_it_is", "action_required", "deadline", "amount"]) {
+        if (result[key]) {
+          tasks.push(
+            translateString(result[key], targetLang).then((translated) => {
+              result[key] = translated;
+            })
+          );
+        }
+      }
+
+      if (result.documents_needed && result.documents_needed.length > 0) {
+        const items = result.documents_needed;
+        // Join with newline only if short? Safer: translate each item individually
+        // if few, or group under the 480-char limit so we never lose item boundaries.
+        tasks.push(
+          Promise.all(items.map((item) => translateString(item, targetLang))).then((translatedItems) => {
+            result.documents_needed = translatedItems.filter(Boolean);
+          })
+        );
+      }
+
+      await Promise.all(tasks);
+      return result;
+    }
+
+    function setCardFieldText(el, value, emptyLabel) {
+      if (value && String(value).trim()) {
+        el.textContent = String(value).trim();
+        el.classList.remove("is-empty");
+      } else {
+        el.textContent = emptyLabel;
+        el.classList.add("is-empty");
+      }
+    }
+
+    function renderActionCard(card, langCode) {
+      displayedCard = card;
+      const strings = I18N[langCode] || I18N["en-IN"];
+
+      lblWhat.textContent = strings.what;
+      lblAction.textContent = strings.action;
+      lblDeadline.textContent = strings.deadline;
+      lblAmount.textContent = strings.amount;
+      lblCarry.textContent = strings.carry;
+      whatsappLabel.textContent = strings.shareWhatsapp;
+      reminderLabel.textContent = strings.addReminder;
+      cardDisclaimer.textContent = strings.disclaimer;
+
+      if (card.asks_for_otp_pin_or_link_payment === true) {
+        verifyBannerText.textContent = strings.verifyWarning;
+        verifyBanner.hidden = false;
+      } else {
+        verifyBanner.hidden = true;
+      }
+
+      if (card.sender && card.sender.trim()) {
+        cardSender.textContent = card.sender.trim();
+        cardSender.hidden = false;
+      } else {
+        cardSender.textContent = "";
+        cardSender.hidden = true;
+      }
+
+      setCardFieldText(valWhat, card.what_it_is, strings.notMentioned);
+      setCardFieldText(valAction, card.action_required, strings.notMentioned);
+      setCardFieldText(valDeadline, card.deadline, strings.notMentioned);
+      setCardFieldText(valAmount, card.amount, strings.notMentioned);
+
+      const docs = Array.isArray(card.documents_needed)
+        ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
+        : [];
+
+      valCarryList.innerHTML = "";
+      if (docs.length > 0) {
+        valCarryEmpty.hidden = true;
+        valCarryList.hidden = false;
+        for (const doc of docs) {
+          const li = document.createElement("li");
+          li.textContent = doc.trim();
+          valCarryList.appendChild(li);
+        }
+      } else {
+        valCarryList.hidden = true;
+        valCarryEmpty.hidden = false;
+        setCardFieldText(valCarryEmpty, null, strings.notMentioned);
+      }
+
+      // Update WhatsApp share link
+      whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(buildShareText(card, langCode))}`;
+
+      // Show "Add reminder" only when a real calendar date exists on the original card
+      const parsedDate = parseDeadlineDate(sourceCard?.deadline);
+      reminderBtn.hidden = !parsedDate;
+      cardFooterActions.classList.toggle("single", !parsedDate);
+
+      updateListenButton(!audioPlayer.paused && !audioPlayer.ended && Boolean(audioPlayer.src));
+      cardSection.hidden = false;
+    }
+
+    async function showCardInLanguage(langCode, { scrollIntoView = false } = {}) {
+      if (!sourceCard) return;
+
+      const reqId = ++translateRequestId;
+      currentLang = langCode;
+      syncTargetLangSelects(langCode);
+      resetAudio();
+      translateErrorWrap.hidden = true;
+
+      if (cardCache[langCode]) {
+        setBanner(translateStatusEl, "", "");
+        actionCardEl.classList.remove("translating-overlay");
+        renderActionCard(cardCache[langCode], langCode);
+        if (scrollIntoView) {
+          cardSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         return;
       }
 
-      if (text.length > 500) {
-        setStatus("Text must be 500 characters or fewer.", "error");
-        return;
+      // Render source card immediately with localized labels while translating
+      renderActionCard(sourceCard, langCode);
+      if (scrollIntoView) {
+        cardSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
-      readBtn.disabled = true;
+      isTranslating = true;
+      setLangPillsDisabled(true);
+      listenBtn.disabled = true;
+      actionCardEl.classList.add("translating-overlay");
+      setBanner(translateStatusEl, (I18N[langCode] || I18N["en-IN"]).translating, "loading");
 
       try {
-        let textToSpeak = text;
-
-        if (!shouldSkipTranslation(text, languageCode)) {
-          setStatus("Translating...", "loading");
-
-          const translateResponse = await fetch("/api/translate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              input: text,
-              target_language_code: languageCode,
-            }),
-          });
-
-          if (!translateResponse.ok) {
-            let message = "Failed to translate text. Please try again.";
-            try {
-              const data = await translateResponse.json();
-              if (data?.error) {
-                message = data.error;
-              }
-            } catch {
-              // Keep default message if response body is not JSON.
-            }
-            throw new Error(message);
-          }
-
-          const translateData = await translateResponse.json();
-          if (!translateData?.translated_text) {
-            throw new Error("No translated text returned. Please try again.");
-          }
-
-          textToSpeak = translateData.translated_text;
-          translatedTextEl.textContent = textToSpeak;
-          translatedBox.hidden = false;
+        const translated = await translateCard(sourceCard, langCode);
+        if (reqId !== translateRequestId) return;
+        cardCache[langCode] = translated;
+        renderActionCard(translated, langCode);
+        setBanner(translateStatusEl, "", "");
+      } catch (error) {
+        if (reqId !== translateRequestId) return;
+        setBanner(
+          translateStatusEl,
+          error.message || "Could not translate card. Showing original extracted text.",
+          "error"
+        );
+        translateErrorWrap.hidden = false;
+      } finally {
+        if (reqId === translateRequestId) {
+          isTranslating = false;
+          setLangPillsDisabled(false);
+          listenBtn.disabled = isSpeaking;
+          actionCardEl.classList.remove("translating-overlay");
         }
+      }
+    }
 
-        setStatus("Generating audio...", "loading");
+    async function handleNewCard(card, targetLang) {
+      sourceCard = card;
+      cardCache = {};
+      await showCardInLanguage(targetLang, { scrollIntoView: true });
+    }
 
+    // Language switchers
+    for (const pill of langPills) {
+      pill.addEventListener("click", () => {
+        const lang = pill.dataset.lang;
+        if (!lang || lang === currentLang && cardCache[lang]) return;
+        if (sourceCard) {
+          showCardInLanguage(lang);
+        } else {
+          currentLang = lang;
+          syncTargetLangSelects(lang);
+        }
+      });
+    }
+
+    photoTargetLang.addEventListener("change", () => {
+      const lang = photoTargetLang.value;
+      syncTargetLangSelects(lang);
+      if (sourceCard) showCardInLanguage(lang);
+    });
+
+    textTargetLang.addEventListener("change", () => {
+      const lang = textTargetLang.value;
+      syncTargetLangSelects(lang);
+      if (sourceCard) showCardInLanguage(lang);
+    });
+
+    retryTranslateBtn.addEventListener("click", () => {
+      if (sourceCard) {
+        delete cardCache[currentLang];
+        showCardInLanguage(currentLang);
+      }
+    });
+
+    // Share text (WhatsApp) and Calendar (.ics) helpers
+    function buildShareText(card, langCode) {
+      const strings = I18N[langCode] || I18N["en-IN"];
+      const notMentioned = strings.notMentioned;
+      const docs = Array.isArray(card.documents_needed)
+        ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
+        : [];
+      const carryValue = docs.length ? docs.join(", ") : notMentioned;
+
+      const lines = [];
+      if (card.asks_for_otp_pin_or_link_payment === true) {
+        lines.push(`⚠ ${strings.verifyWarning}`);
+        lines.push("");
+      }
+      if (card.sender && card.sender.trim()) {
+        lines.push(card.sender.trim());
+      }
+      lines.push(`${strings.what}: ${card.what_it_is || notMentioned}`);
+      lines.push(`${strings.action}: ${card.action_required || notMentioned}`);
+      lines.push(`${strings.deadline}: ${card.deadline || notMentioned}`);
+      lines.push(`${strings.amount}: ${card.amount || notMentioned}`);
+      lines.push(`${strings.carry}: ${carryValue}`);
+      lines.push("");
+      lines.push(strings.disclaimer);
+      return lines.join("\n");
+    }
+
+    const MONTH_MAP = {
+      jan: 1, january: 1,
+      feb: 2, february: 2,
+      mar: 3, march: 3,
+      apr: 4, april: 4,
+      may: 5,
+      jun: 6, june: 6,
+      jul: 7, july: 7,
+      aug: 8, august: 8,
+      sep: 9, sept: 9, september: 9,
+      oct: 10, october: 10,
+      nov: 11, november: 11,
+      dec: 12, december: 12,
+    };
+
+    function isValidCalendarDate(year, month, day) {
+      if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+        return false;
+      }
+      if (year < 2000 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+        return false;
+      }
+      const d = new Date(Date.UTC(year, month - 1, day));
+      return (
+        d.getUTCFullYear() === year &&
+        d.getUTCMonth() === month - 1 &&
+        d.getUTCDate() === day
+      );
+    }
+
+    function normalizeTwoDigitYear(y) {
+      return y < 100 ? 2000 + y : y;
+    }
+
+    function parseDeadlineDate(raw) {
+      if (typeof raw !== "string") return null;
+      const text = raw.trim();
+      if (!text) return null;
+
+      // 1) ISO: YYYY-MM-DD or YYYY/MM/DD
+      let m = text.match(/\b(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/);
+      if (m) {
+        const year = Number(m[1]);
+        const month = Number(m[2]);
+        const day = Number(m[3]);
+        return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+      }
+
+      // 2) DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (or 2-digit year)
+      m = text.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})\b/);
+      if (m) {
+        const a = Number(m[1]);
+        const b = Number(m[2]);
+        const year = normalizeTwoDigitYear(Number(m[3]));
+        // Indian date order default: DD/MM/YYYY; flip only if second number > 12 and first <= 12
+        const day = b > 12 && a <= 12 ? b : a;
+        const month = b > 12 && a <= 12 ? a : b;
+        return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+      }
+
+      // 3) DD MMM(M)[,] YYYY (e.g. "15 Jan 2027", "15-Jan-27", "15th January, 2027")
+      m = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+([A-Za-z]{3,9}),?[\s-]+(\d{2,4})\b/);
+      if (m) {
+        const month = MONTH_MAP[m[2].toLowerCase()];
+        if (month) {
+          const day = Number(m[1]);
+          const year = normalizeTwoDigitYear(Number(m[3]));
+          return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+        }
+      }
+
+      // 4) MMM(M) DD[,] YYYY (e.g. "January 15, 2027", "Jan-15-2027")
+      m = text.match(/\b([A-Za-z]{3,9})[\s-]+(\d{1,2})(?:st|nd|rd|th)?,?[\s-]+(\d{2,4})\b/);
+      if (m) {
+        const month = MONTH_MAP[m[1].toLowerCase()];
+        if (month) {
+          const day = Number(m[2]);
+          const year = normalizeTwoDigitYear(Number(m[3]));
+          return isValidCalendarDate(year, month, day) ? { year, month, day } : null;
+        }
+      }
+
+      // 5) DD MMM(M) or MMM(M) DD without year
+      m = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\b/);
+      let monthNoYear = m ? MONTH_MAP[m[2].toLowerCase()] : null;
+      let dayNoYear = m ? Number(m[1]) : null;
+      if (!monthNoYear) {
+        m = text.match(/\b([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?\b/);
+        monthNoYear = m ? MONTH_MAP[m[1].toLowerCase()] : null;
+        dayNoYear = m ? Number(m[2]) : null;
+      }
+      if (monthNoYear && dayNoYear) {
+        const now = new Date();
+        const todayKey =
+          now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+        const startYear = now.getFullYear();
+        for (let offset = 0; offset <= 4; offset += 1) {
+          const candidateYear = startYear + offset;
+          if (!isValidCalendarDate(candidateYear, monthNoYear, dayNoYear)) {
+            continue;
+          }
+          const candidateKey = candidateYear * 10000 + monthNoYear * 100 + dayNoYear;
+          if (candidateKey >= todayKey) {
+            return { year: candidateYear, month: monthNoYear, day: dayNoYear };
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatIcsDate(dateObj) {
+      return `${dateObj.year}${pad2(dateObj.month)}${pad2(dateObj.day)}`;
+    }
+
+    function nextDay(dateObj) {
+      const d = new Date(Date.UTC(dateObj.year, dateObj.month - 1, dateObj.day + 1));
+      return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+      };
+    }
+
+    function escapeIcsText(value) {
+      return String(value || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\r\n|\r|\n/g, "\\n")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,");
+    }
+
+    function downloadIcsReminder() {
+      const dateObj = parseDeadlineDate(sourceCard?.deadline);
+      if (!dateObj || !displayedCard) return;
+
+      const startStr = formatIcsDate(dateObj);
+      const endStr = formatIcsDate(nextDay(dateObj));
+      const now = new Date();
+      const stampStr =
+        `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}` +
+        `T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+      const uid = `notice-${startStr}-${Math.random().toString(36).slice(2, 10)}@notice-reader`;
+      const title = displayedCard.what_it_is
+        ? `Notice: ${displayedCard.what_it_is}`
+        : "Notice deadline";
+      const description = buildShareText(displayedCard, currentLang);
+
+      const icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Notice Reader//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        `UID:${uid}`,
+        `DTSTAMP:${stampStr}`,
+        `DTSTART;VALUE=DATE:${startStr}`,
+        `DTEND;VALUE=DATE:${endStr}`,
+        `SUMMARY:${escapeIcsText(title)}`,
+        `DESCRIPTION:${escapeIcsText(description)}`,
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${escapeIcsText(title)}`,
+        "TRIGGER:-P1D",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ];
+
+      const blob = new Blob([icsLines.join("\r\n") + "\r\n"], {
+        type: "text/calendar;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `notice-reminder-${startStr}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    reminderBtn.addEventListener("click", downloadIcsReminder);
+
+    // Listen button (reads the whole card via /api/speak)
+    function buildSpeechText(card, langCode) {
+      const strings = I18N[langCode] || I18N["en-IN"];
+      const notMentioned = strings.notMentioned;
+      const docs = Array.isArray(card.documents_needed)
+        ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
+        : [];
+      const carryValue = docs.length ? docs.join(", ") : notMentioned;
+
+      const parts = [];
+      if (card.asks_for_otp_pin_or_link_payment === true) {
+        parts.push(strings.verifyWarning);
+      }
+      if (card.sender && card.sender.trim()) {
+        parts.push(card.sender.trim());
+      }
+      parts.push(`${strings.what}: ${card.what_it_is || notMentioned}.`);
+      parts.push(`${strings.action}: ${card.action_required || notMentioned}.`);
+      parts.push(`${strings.deadline}: ${card.deadline || notMentioned}.`);
+      parts.push(`${strings.amount}: ${card.amount || notMentioned}.`);
+      parts.push(`${strings.carry}: ${carryValue}.`);
+
+      let full = parts.join(" ");
+      if (full.length > SPEAK_MAX_LENGTH) {
+        full = full.slice(0, SPEAK_MAX_LENGTH - 1).trim();
+      }
+      return full;
+    }
+
+    audioPlayer.addEventListener("play", () => updateListenButton(true));
+    audioPlayer.addEventListener("pause", () => updateListenButton(false));
+    audioPlayer.addEventListener("ended", () => updateListenButton(false));
+
+    listenBtn.addEventListener("click", async () => {
+      if (!displayedCard || isTranslating || isSpeaking) return;
+
+      // Toggle stop if currently playing
+      if (!audioPlayer.paused && !audioPlayer.ended && currentAudioUrl) {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        updateListenButton(false);
+        return;
+      }
+
+      // Replay cached audio for this language if available
+      if (currentAudioUrl && currentAudioLang === currentLang) {
+        setBanner(speakStatusEl, "", "");
+        audioWrap.hidden = false;
+        await audioPlayer.play().catch(() => {
+          setBanner(speakStatusEl, "Audio ready. Tap play below to listen.", "info");
+        });
+        return;
+      }
+
+      const speechText = buildSpeechText(displayedCard, currentLang);
+      const strings = I18N[currentLang] || I18N["en-IN"];
+
+      isSpeaking = true;
+      listenBtn.disabled = true;
+      setLangPillsDisabled(true);
+      setBanner(speakStatusEl, strings.generatingAudio, "loading");
+
+      try {
         const response = await fetch("/api/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: textToSpeak, language_code: languageCode }),
+          body: JSON.stringify({
+            text: speechText,
+            language_code: currentLang,
+          }),
         });
 
         if (!response.ok) {
-          let message = "Failed to generate speech. Please try again.";
+          let message = "Failed to generate audio. Please try again.";
           try {
             const data = await response.json();
-            if (data?.error) {
-              message = data.error;
-            }
+            if (data?.error) message = data.error;
           } catch {
-            // Keep default message if response body is not JSON.
+            // Keep default message
           }
           throw new Error(message);
         }
 
         const blob = await response.blob();
+        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
         currentAudioUrl = URL.createObjectURL(blob);
+        currentAudioLang = currentLang;
         audioPlayer.src = currentAudioUrl;
-        audioPlayer.hidden = false;
-        setStatus("", "");
+        audioWrap.hidden = false;
+        setBanner(speakStatusEl, "", "");
+
         await audioPlayer.play().catch(() => {
-          setStatus("Audio ready. Tap play below to listen.", "");
+          setBanner(speakStatusEl, "Audio ready. Tap play below to listen.", "info");
         });
       } catch (error) {
-        setStatus(error.message || "Something went wrong.", "error");
+        setBanner(speakStatusEl, error.message || "Could not generate audio.", "error");
       } finally {
-        readBtn.disabled = false;
+        isSpeaking = false;
+        listenBtn.disabled = isTranslating;
+        setLangPillsDisabled(isTranslating);
+      }
+    });
+
+    // Photo upload + Document AI Extract
+    function isSupportedImageFile(file) {
+      if (!file) return false;
+      if (file.type === "image/jpeg" || file.type === "image/png") return true;
+      return /\.(jpe?g|png)$/i.test(file.name || "");
+    }
+
+    function getNormalizedMimeType(file) {
+      if (file.type === "image/png" || /\.png$/i.test(file.name || "")) {
+        return "image/png";
+      }
+      return "image/jpeg";
+    }
+
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Could not decode the selected image."));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error("Failed to compress image."));
+              return;
+            }
+            resolve(blob);
+          },
+          type,
+          quality
+        );
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const commaIndex = result.indexOf(",");
+          resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Failed to read compressed image."));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function compressImageUnderLimit(file) {
+      const originalMime = getNormalizedMimeType(file);
+      if (file.size <= MAX_COMPRESSED_BYTES) {
+        return { blob: file, mimeType: originalMime, wasCompressed: false };
+      }
+
+      const img = await loadImageElement(file);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Browser canvas compression is unavailable.");
+      }
+
+      const maxDimensions = [2048, 1600, 1280, 1024, 800];
+      const qualities = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
+
+      for (const maxDim of maxDimensions) {
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.width = width;
+        canvas.height = height;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        for (const quality of qualities) {
+          const blob = await canvasToBlob(canvas, "image/jpeg", quality);
+          if (blob.size <= MAX_COMPRESSED_BYTES) {
+            return { blob, mimeType: "image/jpeg", wasCompressed: true };
+          }
+        }
+      }
+
+      throw new Error("Could not compress this photo under 3 MB. Please try a smaller image.");
+    }
+
+    async function handleSelectedFile(file) {
+      if (!file) return;
+
+      preparedImage = null;
+      extractBtn.disabled = true;
+
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+
+      if (!isSupportedImageFile(file)) {
+        previewBox.hidden = true;
+        setBanner(extractStatusEl, "Please choose a JPG or PNG image.", "error");
+        return;
+      }
+
+      setBanner(extractStatusEl, "Preparing image...", "loading");
+
+      try {
+        const { blob, mimeType, wasCompressed } = await compressImageUnderLimit(file);
+        if (blob.size >= HARD_LIMIT_BYTES) {
+          throw new Error("Compressed image must be under 3 MB.");
+        }
+
+        const base64 = await blobToBase64(blob);
+        preparedImage = { base64, mimeType, size: blob.size };
+
+        currentPreviewUrl = URL.createObjectURL(blob);
+        previewImg.src = currentPreviewUrl;
+        previewBox.hidden = false;
+        previewMeta.textContent = wasCompressed
+          ? `Original: ${formatBytes(file.size)} → Compressed: ${formatBytes(blob.size)} (under 3 MB)`
+          : `Ready: ${formatBytes(blob.size)} (${mimeType === "image/png" ? "PNG" : "JPG"})`;
+
+        extractBtn.disabled = false;
+        setBanner(extractStatusEl, "", "");
+      } catch (error) {
+        previewBox.hidden = true;
+        setBanner(extractStatusEl, error.message || "Could not prepare image.", "error");
+      }
+    }
+
+    choosePhotoBtn.addEventListener("click", () => {
+      photoInput.value = "";
+      photoInput.click();
+    });
+
+    takePhotoBtn.addEventListener("click", () => {
+      cameraInput.value = "";
+      cameraInput.click();
+    });
+
+    photoInput.addEventListener("change", () => handleSelectedFile(photoInput.files?.[0]));
+    cameraInput.addEventListener("change", () => handleSelectedFile(cameraInput.files?.[0]));
+
+    function sleep(ms, signal) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, ms);
+        if (signal) {
+          signal.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              reject(new DOMException("Aborted", "AbortError"));
+            },
+            { once: true }
+          );
+        }
+      });
+    }
+
+    extractForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!preparedImage) {
+        setBanner(extractStatusEl, "Please upload a JPG or PNG photo first.", "error");
+        return;
+      }
+
+      if (activePollController) {
+        activePollController.abort();
+      }
+      const controller = new AbortController();
+      activePollController = controller;
+
+      extractBtn.disabled = true;
+      choosePhotoBtn.disabled = true;
+      takePhotoBtn.disabled = true;
+
+      try {
+        setBanner(extractStatusEl, "Uploading photo and reading notice...", "loading");
+
+        const startResponse = await fetch("/api/extract-start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_base64: preparedImage.base64,
+            mime_type: preparedImage.mimeType,
+            language: extractLanguage.value,
+          }),
+          signal: controller.signal,
+        });
+
+        const startData = await startResponse.json().catch(() => null);
+        if (!startResponse.ok) {
+          throw new Error(startData?.error || "Failed to start extraction job.");
+        }
+
+        const jobId = startData?.job_id;
+        if (!jobId) {
+          throw new Error("No job_id returned by extraction service.");
+        }
+
+        for (let attempt = 1; attempt <= MAX_POLL_ATTEMPTS; attempt += 1) {
+          if (attempt > 1) {
+            await sleep(POLL_INTERVAL_MS, controller.signal);
+          }
+
+          const statusResponse = await fetch(
+            `/api/extract-status?job_id=${encodeURIComponent(jobId)}`,
+            { signal: controller.signal }
+          );
+          const statusData = await statusResponse.json().catch(() => null);
+
+          if (!statusResponse.ok) {
+            throw new Error(statusData?.error || "Failed to check extraction status.");
+          }
+
+          const jobStatus = statusData?.status;
+
+          if (jobStatus === "completed" || jobStatus === "partially_completed") {
+            setBanner(
+              extractStatusEl,
+              jobStatus === "partially_completed"
+                ? "Notice read with partial results."
+                : "",
+              jobStatus === "partially_completed" ? "info" : ""
+            );
+            await handleNewCard(statusData.action_card || {}, photoTargetLang.value);
+            return;
+          }
+
+          if (jobStatus === "failed" || jobStatus === "rejected") {
+            throw new Error(statusData?.error || `Extraction job ${jobStatus}.`);
+          }
+
+          setBanner(extractStatusEl, `Reading notice (${jobStatus || "processing"})...`, "loading");
+        }
+
+        throw new Error("Reading the notice is taking longer than expected. Please try again.");
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          setBanner(extractStatusEl, error.message || "Something went wrong.", "error");
+        }
+      } finally {
+        if (activePollController === controller) {
+          activePollController = null;
+        }
+        extractBtn.disabled = !preparedImage;
+        choosePhotoBtn.disabled = false;
+        takePhotoBtn.disabled = false;
+      }
+    });
+
+    // Paste Text -> Sarvam Chat Model -> Action Card
+    textInput.addEventListener("input", () => {
+      charCount.textContent = String(textInput.value.length);
+    });
+
+    textForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const text = textInput.value.trim();
+      if (!text) {
+        setBanner(textStatusEl, "Please paste some notice text first.", "error");
+        return;
+      }
+
+      if (text.length > TEXT_MAX_LENGTH) {
+        setBanner(textStatusEl, `Text must be ${TEXT_MAX_LENGTH} characters or fewer.`, "error");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      setBanner(textStatusEl, "Analyzing notice text...", "loading");
+
+      try {
+        const response = await fetch("/api/extract-text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(data?.error || "Failed to analyze notice text. Please try again.");
+        }
+
+        if (!data?.action_card || typeof data.action_card !== "object") {
+          throw new Error("Could not build an action card from this text.");
+        }
+
+        setBanner(textStatusEl, "", "");
+        await handleNewCard(data.action_card, textTargetLang.value);
+      } catch (error) {
+        setBanner(textStatusEl, error.message || "Something went wrong.", "error");
+      } finally {
+        analyzeBtn.disabled = false;
       }
     });
   </script>
