@@ -116,7 +116,7 @@ module.exports = async function handler(req, res) {
   const language =
     typeof body.language === "string" && ALLOWED_LANGUAGES.includes(body.language.trim())
       ? body.language.trim()
-      : "indic";
+      : "en-IN";
 
   try {
     const formData = new FormData();
