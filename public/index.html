@@ -739,6 +739,116 @@
       width: auto;
     }
 
+    .saved-item.is-done {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      opacity: 0.88;
+    }
+
+    .saved-item.is-done .saved-item-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .saved-done-section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .saved-done-heading {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .delete-all-btn {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      white-space: nowrap;
+    }
+
+    .delete-all-btn:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .saved-item-btn.is-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .saved-item-btn.is-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .saved-item-btn.is-done-action {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .saved-item-btn.is-done-action:hover:not(:disabled) {
+      background: #dcfce7;
+    }
+
+    .confirm-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .confirm-bar[hidden] {
+      display: none;
+    }
+
+    .confirm-bar-top {
+      margin-bottom: 12px;
+    }
+
+    .confirm-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .confirm-btn {
+      flex: 1 1 auto;
+      width: auto;
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+
+    .confirm-btn.is-confirm-danger {
+      background: #b91c1c;
+      color: #ffffff;
+      border: 1px solid #b91c1c;
+    }
+
+    .confirm-btn.is-confirm-danger:hover:not(:disabled) {
+      background: #991b1b;
+    }
+
     .whatsapp-btn {
       background: #16a34a;
       border-color: #16a34a;
@@ -891,10 +1001,22 @@
     <section id="panel-saved" class="panel" role="tabpanel" aria-labelledby="tab-saved" hidden>
       <div class="saved-header">
         <h2 id="saved-heading" class="saved-heading" dir="auto">My notices</h2>
+        <button id="delete-all-btn" class="delete-all-btn" type="button" hidden>Delete all</button>
+      </div>
+      <div id="delete-all-confirm" class="confirm-bar confirm-bar-top" role="alertdialog" aria-labelledby="delete-all-confirm-msg" hidden>
+        <span id="delete-all-confirm-msg" dir="auto">Delete all saved notices? This cannot be undone.</span>
+        <div class="confirm-bar-actions">
+          <button id="delete-all-yes-btn" class="confirm-btn is-confirm-danger" type="button">Confirm delete</button>
+          <button id="delete-all-cancel-btn" class="secondary-btn confirm-btn" type="button">Cancel</button>
+        </div>
       </div>
       <div id="saved-storage-status" class="status-banner" role="status" aria-live="polite" hidden></div>
       <p id="saved-empty" class="saved-empty" dir="auto">No saved notices yet.</p>
       <ul id="saved-list" class="saved-list" hidden></ul>
+      <div id="saved-done-section" class="saved-done-section" hidden>
+        <h3 id="saved-done-heading" class="saved-done-heading" dir="auto">Done</h3>
+        <ul id="saved-done-list" class="saved-list"></ul>
+      </div>
     </section>
 
     <section id="card-section" class="card-section" aria-live="polite" hidden>
@@ -1001,7 +1123,7 @@
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
     const LANG_STORAGE_KEY = "notice_reader_lang";
-    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v2";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v3";
     const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
 
     const {
@@ -1042,6 +1164,15 @@
         datePassed: "Date passed",
         storageFull: "Storage is full. Could not save this notice.",
         storageBlocked: "Browser storage is blocked or unavailable. Saved notices will not persist.",
+        markAsDone: "Mark as done",
+        undo: "Undo",
+        doneSection: "Done",
+        deleteNotice: "Delete",
+        deleteAll: "Delete all",
+        confirmDelete: "Confirm delete",
+        cancel: "Cancel",
+        confirmDeleteOneMsg: "Delete this saved notice?",
+        confirmDeleteAllMsg: "Delete all saved notices? This cannot be undone.",
       },
       "hi-IN": {
         name: "Hindi",
@@ -1073,6 +1204,15 @@
         datePassed: "तिथि निकल गई",
         storageFull: "स्टोरेज भर गया है। यह नोटिस सहेजा नहीं जा सका।",
         storageBlocked: "ब्राउज़र स्टोरेज अवरुद्ध या अनुपलब्ध है। सहेजे गए नोटिस सुरक्षित नहीं रहेंगे।",
+        markAsDone: "पूरा हुआ",
+        undo: "वापस लाएं",
+        doneSection: "पूरे हुए",
+        deleteNotice: "हटाएं",
+        deleteAll: "सभी हटाएं",
+        confirmDelete: "हटाने की पुष्टि करें",
+        cancel: "रद्द करें",
+        confirmDeleteOneMsg: "क्या यह सहेजा गया नोटिस हटाना है?",
+        confirmDeleteAllMsg: "क्या सभी सहेजे गए नोटिस हटाने हैं? इसे वापस नहीं लाया जा सकता।",
       },
       "te-IN": {
         name: "Telugu",
@@ -1104,6 +1244,15 @@
         datePassed: "తేదీ ముగిసింది",
         storageFull: "స్టోరేజ్ నిండిపోయింది. ఈ నోటీసు సేవ్ చేయలేకపోయాము.",
         storageBlocked: "బ్రౌజర్ స్టోరేజ్ బ్లాక్ చేయబడింది లేదా అందుబాటులో లేదు.",
+        markAsDone: "పూర్తయింది",
+        undo: "వెనక్కి తీసుకురండి",
+        doneSection: "పూర్తయినవి",
+        deleteNotice: "తొలగించండి",
+        deleteAll: "అన్నీ తొలగించండి",
+        confirmDelete: "తొలగించడం నిర్ధారించండి",
+        cancel: "రద్దు చేయండి",
+        confirmDeleteOneMsg: "ఈ సేవ్ చేసిన నోటీసును తొలగించాలా?",
+        confirmDeleteAllMsg: "సేవ్ చేసిన నోటీసులన్నీ తొలగించాలా? దీనిని తిరిగి పొందలేము.",
       },
     };
 
@@ -1115,9 +1264,17 @@
     const panelText = document.getElementById("panel-text");
     const panelSaved = document.getElementById("panel-saved");
     const savedHeading = document.getElementById("saved-heading");
+    const deleteAllBtn = document.getElementById("delete-all-btn");
+    const deleteAllConfirm = document.getElementById("delete-all-confirm");
+    const deleteAllConfirmMsg = document.getElementById("delete-all-confirm-msg");
+    const deleteAllYesBtn = document.getElementById("delete-all-yes-btn");
+    const deleteAllCancelBtn = document.getElementById("delete-all-cancel-btn");
     const savedStorageStatus = document.getElementById("saved-storage-status");
     const savedEmpty = document.getElementById("saved-empty");
     const savedList = document.getElementById("saved-list");
+    const savedDoneSection = document.getElementById("saved-done-section");
+    const savedDoneHeading = document.getElementById("saved-done-heading");
+    const savedDoneList = document.getElementById("saved-done-list");
 
     // Elements - Photo form
     const extractForm = document.getElementById("extract-form");
@@ -1227,6 +1384,15 @@
       "datePassed",
       "storageFull",
       "storageBlocked",
+      "markAsDone",
+      "undo",
+      "doneSection",
+      "deleteNotice",
+      "deleteAll",
+      "confirmDelete",
+      "cancel",
+      "confirmDeleteOneMsg",
+      "confirmDeleteAllMsg",
     ];
 
     function loadUiStringsCache() {
@@ -1398,7 +1564,7 @@
     currentLang = loadSavedLanguage();
     syncTargetLangSelects(currentLang);
     updateAudioAvailability(currentLang);
-    updateSavedTabLabel(readSavedNotices().notices.length);
+    updateSavedTabLabel(countActiveNotices(readSavedNotices().notices));
 
     function switchTab(mode) {
       const isPhoto = mode === "photo";
@@ -1536,11 +1702,15 @@
       });
     }
 
-    function updateSavedTabLabel(count, uiStringsOverride = null) {
+    function updateSavedTabLabel(activeCount, uiStringsOverride = null) {
       const strings = uiStringsOverride || getUiStrings(currentLang);
       const base = strings.myNotices || I18N["en-IN"].myNotices;
-      tabSaved.textContent = count > 0 ? `${base} (${count})` : base;
+      tabSaved.textContent = activeCount > 0 ? `${base} (${activeCount})` : base;
       savedHeading.textContent = base;
+    }
+
+    function countActiveNotices(notices) {
+      return notices.filter((item) => !item.done).length;
     }
 
     function isCurrentCardSaved() {
@@ -1590,6 +1760,7 @@
         source_language: sourceCardLang || "auto",
         saved_at: new Date().toISOString(),
         resolved_deadline: resolvedIso,
+        done: false,
       };
 
       const updated = [newNotice, ...notices];
@@ -1602,7 +1773,7 @@
         return;
       }
 
-      updateSavedTabLabel(updated.length, strings);
+      updateSavedTabLabel(countActiveNotices(updated), strings);
       updateSaveButtonState(strings);
       setBanner(saveStatusEl, strings.noticeSaved || fallback.noticeSaved, "info");
       if (!panelSaved.hidden) {
@@ -1636,10 +1807,90 @@
       showCardInLanguage(currentLang, { scrollIntoView: true });
     }
 
+    let pendingDeleteId = null;
+    let pendingDeleteAll = false;
+
+    function toggleNoticeDone(id, doneValue) {
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+      const { notices, error } = readSavedNotices();
+      if (error === "unavailable") {
+        setBanner(savedStorageStatus, strings.storageBlocked || fallback.storageBlocked, "error");
+        return;
+      }
+      const updated = notices.map((item) =>
+        item.id === id ? { ...item, done: Boolean(doneValue) } : item
+      );
+      const result = writeSavedNotices(updated);
+      if (!result.ok) {
+        const msg = result.reason === "quota"
+          ? (strings.storageFull || fallback.storageFull)
+          : (strings.storageBlocked || fallback.storageBlocked);
+        setBanner(savedStorageStatus, msg, "error");
+        return;
+      }
+      pendingDeleteId = null;
+      renderSavedNotices(strings);
+    }
+
+    function deleteSavedNotice(id) {
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+      const { notices, error } = readSavedNotices();
+      if (error === "unavailable") {
+        setBanner(savedStorageStatus, strings.storageBlocked || fallback.storageBlocked, "error");
+        return;
+      }
+      const updated = notices.filter((item) => item.id !== id);
+      const result = writeSavedNotices(updated);
+      if (!result.ok) {
+        const msg = result.reason === "quota"
+          ? (strings.storageFull || fallback.storageFull)
+          : (strings.storageBlocked || fallback.storageBlocked);
+        setBanner(savedStorageStatus, msg, "error");
+        return;
+      }
+      pendingDeleteId = null;
+      updateSaveButtonState(strings);
+      renderSavedNotices(strings);
+    }
+
+    function deleteAllSavedNotices() {
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+      const result = writeSavedNotices([]);
+      if (!result.ok) {
+        const msg = result.reason === "quota"
+          ? (strings.storageFull || fallback.storageFull)
+          : (strings.storageBlocked || fallback.storageBlocked);
+        setBanner(savedStorageStatus, msg, "error");
+        return;
+      }
+      pendingDeleteId = null;
+      pendingDeleteAll = false;
+      deleteAllConfirm.hidden = true;
+      updateSaveButtonState(strings);
+      renderSavedNotices(strings);
+    }
+
+    deleteAllBtn.addEventListener("click", () => {
+      pendingDeleteId = null;
+      pendingDeleteAll = true;
+      renderSavedNotices();
+    });
+
+    deleteAllCancelBtn.addEventListener("click", () => {
+      pendingDeleteAll = false;
+      deleteAllConfirm.hidden = true;
+    });
+
+    deleteAllYesBtn.addEventListener("click", deleteAllSavedNotices);
+
     function createSavedNoticeElement(item, strings) {
       const fallback = I18N["en-IN"];
+      const isDone = Boolean(item.done);
       const li = document.createElement("li");
-      li.className = "saved-item";
+      li.className = isDone ? "saved-item is-done" : "saved-item";
 
       const top = document.createElement("div");
       top.className = "saved-item-top";
@@ -1674,7 +1925,7 @@
       }
 
       const countdown = getDeadlineCountdownInfo(parseIsoDate(item.resolved_deadline), strings);
-      if (countdown) {
+      if (countdown && !isDone) {
         const badge = document.createElement("span");
         badge.className = `deadline-badge ${countdown.className}`;
         badge.textContent = countdown.text;
@@ -1711,7 +1962,62 @@
       openBtn.addEventListener("click", () => openSavedNotice(item));
       actions.appendChild(openBtn);
 
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = isDone ? "secondary-btn saved-item-btn" : "secondary-btn saved-item-btn is-done-action";
+      doneBtn.textContent = isDone
+        ? (strings.undo || fallback.undo)
+        : (strings.markAsDone || fallback.markAsDone);
+      doneBtn.addEventListener("click", () => toggleNoticeDone(item.id, !isDone));
+      actions.appendChild(doneBtn);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "secondary-btn saved-item-btn is-danger";
+      deleteBtn.textContent = strings.deleteNotice || fallback.deleteNotice;
+      deleteBtn.addEventListener("click", () => {
+        pendingDeleteAll = false;
+        pendingDeleteId = pendingDeleteId === item.id ? null : item.id;
+        renderSavedNotices(strings);
+      });
+      actions.appendChild(deleteBtn);
+
       li.appendChild(actions);
+
+      if (pendingDeleteId === item.id) {
+        const confirmBar = document.createElement("div");
+        confirmBar.className = "confirm-bar";
+        confirmBar.setAttribute("role", "alertdialog");
+
+        const msg = document.createElement("span");
+        msg.setAttribute("dir", "auto");
+        msg.textContent = strings.confirmDeleteOneMsg || fallback.confirmDeleteOneMsg;
+        confirmBar.appendChild(msg);
+
+        const confirmActions = document.createElement("div");
+        confirmActions.className = "confirm-bar-actions";
+
+        const yesBtn = document.createElement("button");
+        yesBtn.type = "button";
+        yesBtn.className = "confirm-btn is-confirm-danger";
+        yesBtn.textContent = strings.confirmDelete || fallback.confirmDelete;
+        yesBtn.addEventListener("click", () => deleteSavedNotice(item.id));
+        confirmActions.appendChild(yesBtn);
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "secondary-btn confirm-btn";
+        cancelBtn.textContent = strings.cancel || fallback.cancel;
+        cancelBtn.addEventListener("click", () => {
+          pendingDeleteId = null;
+          renderSavedNotices(strings);
+        });
+        confirmActions.appendChild(cancelBtn);
+
+        confirmBar.appendChild(confirmActions);
+        li.appendChild(confirmBar);
+      }
+
       return li;
     }
 
@@ -1719,7 +2025,10 @@
       const strings = uiStringsOverride || getUiStrings(currentLang);
       const fallback = I18N["en-IN"];
       const { notices, error } = readSavedNotices();
-      updateSavedTabLabel(notices.length, strings);
+      const activeNotices = sortSavedNotices(notices.filter((item) => !item.done));
+      const doneNotices = sortSavedNotices(notices.filter((item) => Boolean(item.done)));
+
+      updateSavedTabLabel(activeNotices.length, strings);
 
       if (error === "unavailable") {
         setBanner(savedStorageStatus, strings.storageBlocked || fallback.storageBlocked, "error");
@@ -1727,19 +2036,35 @@
         setBanner(savedStorageStatus, "", "");
       }
 
-      const sorted = sortSavedNotices(notices);
+      deleteAllBtn.textContent = strings.deleteAll || fallback.deleteAll;
+      deleteAllBtn.hidden = notices.length === 0;
+      deleteAllConfirmMsg.textContent = strings.confirmDeleteAllMsg || fallback.confirmDeleteAllMsg;
+      deleteAllYesBtn.textContent = strings.confirmDelete || fallback.confirmDelete;
+      deleteAllCancelBtn.textContent = strings.cancel || fallback.cancel;
+      deleteAllConfirm.hidden = !(pendingDeleteAll && notices.length > 0);
+
       savedList.innerHTML = "";
-      if (sorted.length === 0) {
+      if (activeNotices.length === 0) {
         savedEmpty.textContent = strings.noSavedNotices || fallback.noSavedNotices;
         savedEmpty.hidden = false;
         savedList.hidden = true;
-        return;
+      } else {
+        savedEmpty.hidden = true;
+        savedList.hidden = false;
+        for (const item of activeNotices) {
+          savedList.appendChild(createSavedNoticeElement(item, strings));
+        }
       }
 
-      savedEmpty.hidden = true;
-      savedList.hidden = false;
-      for (const item of sorted) {
-        savedList.appendChild(createSavedNoticeElement(item, strings));
+      savedDoneHeading.textContent = strings.doneSection || fallback.doneSection;
+      savedDoneList.innerHTML = "";
+      if (doneNotices.length === 0) {
+        savedDoneSection.hidden = true;
+      } else {
+        savedDoneSection.hidden = false;
+        for (const item of doneNotices) {
+          savedDoneList.appendChild(createSavedNoticeElement(item, strings));
+        }
       }
     }
 
@@ -2140,7 +2465,7 @@
       cardFooterActions.classList.toggle("single", !parsedDate);
 
       updateSaveButtonState(strings);
-      updateSavedTabLabel(readSavedNotices().notices.length, strings);
+      updateSavedTabLabel(countActiveNotices(readSavedNotices().notices), strings);
       if (!panelSaved.hidden) {
         renderSavedNotices(strings);
       }
@@ -2266,7 +2591,7 @@
         showCardInLanguage(lang);
       } else {
         currentLang = lang;
-        updateSavedTabLabel(readSavedNotices().notices.length);
+        updateSavedTabLabel(countActiveNotices(readSavedNotices().notices));
         if (!panelSaved.hidden) {
           renderSavedNotices();
         }
