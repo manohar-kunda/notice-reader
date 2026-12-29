@@ -4,12 +4,19 @@ A mobile-first web app powered by Sarvam AI that turns uploaded notice photos or
 
 ## Features
 
-- **Photo upload & extraction**: Upload or photograph a JPG/PNG notice (compressed in-browser to under 3 MB) and extract structured details with Sarvam Document AI Extract.
-- **Paste text extraction**: Paste a notice, bill message, bank alert, or letter (up to 4,000 characters) to generate the same action card using a Sarvam chat model (`sarvam-105b` by default).
+- **Photo upload & extraction**: Upload or photograph a JPG/PNG notice (compressed in-browser to under 3 MB) and extract structured details with Sarvam Document AI Extract. Supports `Auto / Indic` plus English and all 22 scheduled Indian languages.
+- **Paste text extraction**: Paste a notice, bill message, bank alert, or letter (up to 4,000 characters) to generate an action card in English using a Sarvam chat model (`sarvam-105b` by default).
 - **Mobile-first action card**: Shows **What is this**, **What you must do**, **Deadline**, **Amount**, and **Carry these**, displaying **"Not mentioned"** for missing fields.
+- **Deadline countdown**: Displays **X days left**, **Due today**, or **Date passed** next to the deadline whenever a real calendar date is parsed.
 - **Official-number verification banner**: If a notice asks for an OTP, PIN, password, or payment via a link/QR code, displays a red banner advising: *"Check with the sender through an official number before paying or sharing anything."*
-- **Multilingual translation**: Switch between **English** (`en-IN`), **Hindi** (`hi-IN`), and **Telugu** (`te-IN`) using `/api/translate` (automatically chunked to respect its 500-character limit).
-- **Listen aloud**: Reads the full card in the selected language using `/api/speak`.
+- **23-language support (English + 22 scheduled Indian languages)**:
+  - All language selectors use one shared list (`public/languages.js`) with native script names and dropdowns.
+  - Uses **`mayura:v1`** for the 11 languages it supports (`en-IN`, `bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN`).
+  - Uses **`sarvam-translate:v1`** (formal mode, explicit `source_language_code`) for the remaining 12 scheduled languages (`as-IN`, `brx-IN`, `doi-IN`, `kok-IN`, `ks-IN`, `mai-IN`, `mni-IN`, `ne-IN`, `sa-IN`, `sat-IN`, `sd-IN`, `ur-IN`). Odia uses `od-IN`.
+  - Card labels, the warning banner, and the disclaimer are translated and cached (in memory and `localStorage`), falling back to English if translation fails so warnings are never blank.
+  - Uses `dir="auto"` on card text elements for right-to-left scripts (`ks-IN`, `sd-IN`, `ur-IN`).
+  - Remembers the chosen language in `localStorage`.
+- **Listen aloud**: Shows **Listen** only for the 11 languages supported by Sarvam Text-to-Speech (Bulbul v3: `en-IN`, `bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN`). For other languages, displays *"Audio not available for this language"*.
 - **Share & remind**:
   - **Share on WhatsApp** opens a `wa.me` link prefilled with the card text.
   - **Add reminder** downloads an `.ics` calendar event (with a 1-day-before reminder) only when a real calendar date exists in the deadline.
@@ -21,10 +28,11 @@ A mobile-first web app powered by Sarvam AI that turns uploaded notice photos or
 api/
   extract-start.js   # Starts a Sarvam Document AI Extract job for a notice image
   extract-status.js  # Polls job status and returns the normalized action card
-  extract-text.js    # Extracts a normalized action card from pasted text via Sarvam chat
-  translate.js       # Translates text (max 500 chars) via Sarvam Mayura v1
-  speak.js           # Generates WAV audio via Sarvam Text-to-Speech
+  extract-text.js    # Extracts a normalized English action card from pasted text via Sarvam chat
+  translate.js       # Translates text via mayura:v1 (11 langs) or sarvam-translate:v1 (all 23 langs)
+  speak.js           # Generates WAV audio via Sarvam Text-to-Speech (11 Bulbul v3 languages)
 public/
+  languages.js       # Shared UMD list of English + 22 scheduled Indian languages & model/TTS metadata
   index.html         # Single-page mobile-first frontend
 package.json
 ```
@@ -42,7 +50,7 @@ package.json
    | Variable | Required | Description |
    | --- | --- | --- |
    | `SARVAM_API_KEY` | Yes | Your Sarvam AI API subscription key |
-   | `SARVAM_TTS_MODEL` | Yes | Sarvam TTS model name used by `/api/speak` |
+   | `SARVAM_TTS_MODEL` | Yes | Sarvam TTS model name used by `/api/speak` (e.g. `bulbul:v3` or `bulbul:v4-flash`) |
    | `SARVAM_CHAT_MODEL` | No | Chat model for `/api/extract-text` (defaults to `sarvam-105b`) |
 
 3. Run locally with Vercel CLI:

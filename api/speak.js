@@ -1,12 +1,12 @@
 const { SarvamAIClient } = require("sarvamai");
+const { TTS_LANGUAGE_CODES } = require("../public/languages.js");
 
 const MAX_LENGTH = 2500;
+const ALLOWED_LANGUAGES = TTS_LANGUAGE_CODES;
 
-const SPEAKERS = {
-  "en-IN": "simran_en_customer",
-  "hi-IN": "simran_en_customer",
-  "te-IN": "simran_en_customer",
-};
+function getDefaultSpeaker(model) {
+  return model === "bulbul:v3" ? "simran" : "simran_en_customer";
+}
 
 function getRequestBody(req) {
   if (!req.body) {
@@ -53,9 +53,9 @@ module.exports = async function handler(req, res) {
       .json({ error: `Text must be ${MAX_LENGTH} characters or fewer.` });
   }
 
-  if (typeof languageCode !== "string" || !Object.hasOwn(SPEAKERS, languageCode)) {
+  if (typeof languageCode !== "string" || !ALLOWED_LANGUAGES.includes(languageCode)) {
     return res.status(400).json({
-      error: `Unsupported language. Allowed: ${Object.keys(SPEAKERS).join(", ")}.`,
+      error: `Unsupported language. Allowed: ${ALLOWED_LANGUAGES.join(", ")}.`,
     });
   }
 
@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
       text,
       language_code: languageCode,
       model,
-      speaker: SPEAKERS[languageCode],
+      speaker: getDefaultSpeaker(model),
     });
 
     const base64Audio = response?.audios?.[0];

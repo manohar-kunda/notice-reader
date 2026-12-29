@@ -19,7 +19,7 @@ const SYSTEM_PROMPT = [
   "- sender: string or null (organization, bank, government office, utility, or person who sent the notice)",
   "- what_it_is: string or null (short plain-language description of what this notice is)",
   "- action_required: string or null (what the recipient is asked to do)",
-  "- deadline: string or null (due date or deadline exactly as written)",
+  "- deadline: string or null (due date or deadline faithfully transcribed in English)",
   "- amount: string or null (amount to pay or mentioned as due, including currency if written)",
   "- documents_needed: array of strings, or null (specific documents to bring, carry, upload, or submit)",
   "- asks_for_otp_pin_or_link_payment: boolean or null (true ONLY if it explicitly asks for an OTP, PIN, password, or payment via a link/QR code; false if clearly not; null if unclear)",
@@ -27,7 +27,8 @@ const SYSTEM_PROMPT = [
   "1. Extract only information explicitly stated in the text.",
   "2. Unknown, missing, or ambiguous values must be null. Never guess or infer.",
   "3. Keep dates and amounts faithful to the original text.",
-  "4. Output raw JSON only, with no markdown fences or extra commentary.",
+  "4. Return all extracted text values in clear English, even if the pasted notice is in another language. Keep proper nouns, numbers, dates, and currency amounts accurate.",
+  "5. Output raw JSON only, with no markdown fences or extra commentary.",
 ].join("\n");
 
 function getRequestBody(req) {
@@ -177,6 +178,7 @@ module.exports = async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       action_card: actionCard,
+      source_language: "en-IN",
       model,
     });
   } catch (error) {

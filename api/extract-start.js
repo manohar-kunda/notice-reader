@@ -1,10 +1,12 @@
+const { ALL_LANGUAGE_CODES } = require("../public/languages.js");
+
 const EXTRACT_URL = "https://api.sarvam.ai/doc-ai/v1/job/extract";
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
 const ALLOWED_MIME_TYPES = {
   "image/jpeg": "notice.jpg",
   "image/png": "notice.png",
 };
-const ALLOWED_LANGUAGES = ["en-IN", "hi-IN", "te-IN", "indic"];
+const ALLOWED_LANGUAGES = ["indic", ...ALL_LANGUAGE_CODES];
 
 const ACTION_CARD_SCHEMA = {
   type: "object",

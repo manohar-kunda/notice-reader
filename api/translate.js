@@ -1,5 +1,11 @@
+const {
+  ALL_LANGUAGE_CODES,
+  isValidLanguageCode,
+  getTranslateModel,
+} = require("../public/languages.js");
+
 const MAX_LENGTH = 500;
-const ALLOWED_TARGETS = ["en-IN", "hi-IN", "te-IN"];
+const ALLOWED_TARGETS = ALL_LANGUAGE_CODES;
 const TRANSLATE_URL = "https://api.sarvam.ai/translate";
 
 function getRequestBody(req) {
@@ -34,6 +40,8 @@ module.exports = async function handler(req, res) {
 
   const input = typeof body.input === "string" ? body.input.trim() : "";
   const targetLanguageCode = body.target_language_code;
+  const rawSourceCode =
+    typeof body.source_language_code === "string" ? body.source_language_code.trim() : "";
 
   if (!input) {
     return res.status(400).json({ error: "Please enter some text to translate." });
@@ -54,6 +62,41 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const normalizedSource =
+    rawSourceCode === "indic" || rawSourceCode === "" ? "auto" : rawSourceCode;
+
+  if (normalizedSource !== "auto" && !isValidLanguageCode(normalizedSource)) {
+    return res.status(400).json({
+      error: `Unsupported source language. Allowed: auto, ${ALLOWED_TARGETS.join(", ")}.`,
+    });
+  }
+
+  if (normalizedSource !== "auto" && normalizedSource === targetLanguageCode) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({
+      translated_text: input,
+      model: null,
+      skipped: true,
+    });
+  }
+
+  const model = getTranslateModel(normalizedSource, targetLanguageCode);
+  // sarvam-translate:v1 requires an explicit source_language_code (not "auto").
+  const sourceLanguageCode =
+    model === "sarvam-translate:v1" && normalizedSource === "auto"
+      ? "en-IN"
+      : normalizedSource;
+
+  const payload = {
+    input,
+    source_language_code: sourceLanguageCode,
+    target_language_code: targetLanguageCode,
+    model,
+  };
+  if (model === "sarvam-translate:v1") {
+    payload.mode = "formal";
+  }
+
   try {
     const response = await fetch(TRANSLATE_URL, {
       method: "POST",
@@ -61,12 +104,7 @@ module.exports = async function handler(req, res) {
         "Content-Type": "application/json",
         "api-subscription-key": apiKey,
       },
-      body: JSON.stringify({
-        input,
-        source_language_code: "auto",
-        target_language_code: targetLanguageCode,
-        model: "mayura:v1",
-      }),
+      body: JSON.stringify(payload),
     });
 
     let data = null;
@@ -97,7 +135,7 @@ module.exports = async function handler(req, res) {
     }
 
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ translated_text: translatedText });
+    return res.status(200).json({ translated_text: translatedText, model });
   } catch {
     return res
       .status(502)

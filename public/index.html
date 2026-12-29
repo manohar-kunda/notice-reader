@@ -321,41 +321,63 @@
       color: var(--text-muted);
     }
 
-    .lang-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 4px;
-      background: var(--bg);
-      border-radius: 10px;
+    .lang-select-wrap {
+      width: 100%;
     }
 
-    .lang-pill {
-      padding: 8px 6px;
-      min-height: 38px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
+    .deadline-row-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 8px;
     }
 
-    .lang-pill:hover:not(:disabled):not(.active) {
-      background: #e2e8f0;
+    .deadline-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
     }
 
-    .lang-pill.active {
-      background: var(--surface);
+    .deadline-badge[hidden] {
+      display: none;
+    }
+
+    .deadline-badge.is-upcoming {
+      background: var(--primary-soft);
       color: var(--primary);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      border: 1px solid var(--primary-border);
     }
 
-    .lang-pill:disabled {
-      background: transparent;
-      opacity: 0.55;
-      cursor: not-allowed;
+    .deadline-badge.is-today {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .deadline-badge.is-passed {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .audio-unavailable {
+      margin: 0;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .audio-unavailable[hidden] {
+      display: none;
     }
 
     .action-card {
@@ -666,7 +688,7 @@
   <main>
     <header>
       <h1>Notice Reader</h1>
-      <p class="subtitle">Upload a notice photo or paste text to get a clear action card in Telugu, Hindi, or English.</p>
+      <p class="subtitle">Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.</p>
     </header>
 
     <div class="tabs" role="tablist" aria-label="Input mode">
@@ -698,21 +720,12 @@
 
         <div class="field">
           <label for="extract-language">Document language</label>
-          <select id="extract-language" name="language">
-            <option value="indic">Auto / Indic</option>
-            <option value="en-IN" selected>English (en-IN)</option>
-            <option value="hi-IN">Hindi (hi-IN)</option>
-            <option value="te-IN">Telugu (te-IN)</option>
-          </select>
+          <select id="extract-language" name="language"></select>
         </div>
 
         <div class="field">
           <label for="photo-target-lang">Show card in</label>
-          <select id="photo-target-lang">
-            <option value="en-IN" selected>English</option>
-            <option value="hi-IN">Hindi (हिन्दी)</option>
-            <option value="te-IN">Telugu (తెలుగు)</option>
-          </select>
+          <select id="photo-target-lang"></select>
         </div>
 
         <button id="extract-btn" type="submit" disabled>Extract action card</button>
@@ -725,18 +738,14 @@
       <form id="text-form" novalidate>
         <div class="field">
           <label for="notice-text">Notice text</label>
-          <textarea id="notice-text" name="text" maxlength="4000"
+          <textarea id="notice-text" name="text" maxlength="4000" dir="auto"
             placeholder="Paste a notice, bill message, bank alert, or official letter..." required></textarea>
           <div class="meta"><span id="char-count">0</span> / 4000</div>
         </div>
 
         <div class="field">
           <label for="text-target-lang">Show card in</label>
-          <select id="text-target-lang">
-            <option value="en-IN" selected>English</option>
-            <option value="hi-IN">Hindi (हिन्दी)</option>
-            <option value="te-IN">Telugu (తెలుగు)</option>
-          </select>
+          <select id="text-target-lang"></select>
         </div>
 
         <button id="analyze-btn" type="submit">Create action card</button>
@@ -747,11 +756,9 @@
 
     <section id="card-section" class="card-section" aria-live="polite" hidden>
       <div class="card-toolbar">
-        <p class="card-toolbar-label" id="card-toolbar-label">Action card language</p>
-        <div class="lang-pills" role="group" aria-labelledby="card-toolbar-label">
-          <button type="button" class="lang-pill active" data-lang="en-IN" aria-pressed="true">English</button>
-          <button type="button" class="lang-pill" data-lang="hi-IN" aria-pressed="false">हिन्दी</button>
-          <button type="button" class="lang-pill" data-lang="te-IN" aria-pressed="false">తెలుగు</button>
+        <label class="card-toolbar-label" id="card-toolbar-label" for="card-target-lang">Action card language</label>
+        <div class="lang-select-wrap">
+          <select id="card-target-lang" aria-labelledby="card-toolbar-label"></select>
         </div>
       </div>
 
@@ -763,44 +770,48 @@
       <article id="action-card" class="action-card">
         <div id="verify-banner" class="verify-banner" role="alert" hidden>
           <span aria-hidden="true">⚠</span>
-          <span id="verify-banner-text"></span>
+          <span id="verify-banner-text" dir="auto"></span>
         </div>
 
         <div class="card-body">
           <div class="card-row card-row-hero">
-            <span id="card-sender" class="card-eyebrow" hidden></span>
-            <p class="card-label" id="lbl-what">What is this</p>
-            <p class="card-value" id="val-what"></p>
+            <span id="card-sender" class="card-eyebrow" dir="auto" hidden></span>
+            <p class="card-label" id="lbl-what" dir="auto">What is this</p>
+            <p class="card-value" id="val-what" dir="auto"></p>
           </div>
 
           <div class="card-row">
-            <p class="card-label" id="lbl-action">What you must do</p>
-            <p class="card-value" id="val-action"></p>
+            <p class="card-label" id="lbl-action" dir="auto">What you must do</p>
+            <p class="card-value" id="val-action" dir="auto"></p>
           </div>
 
           <div class="card-grid-two">
             <div class="card-row">
-              <p class="card-label" id="lbl-deadline">Deadline</p>
-              <p class="card-value is-deadline" id="val-deadline"></p>
+              <p class="card-label" id="lbl-deadline" dir="auto">Deadline</p>
+              <div class="deadline-row-content">
+                <p class="card-value is-deadline" id="val-deadline" dir="auto"></p>
+                <span id="deadline-countdown" class="deadline-badge" hidden></span>
+              </div>
             </div>
             <div class="card-row">
-              <p class="card-label" id="lbl-amount">Amount</p>
-              <p class="card-value is-amount" id="val-amount"></p>
+              <p class="card-label" id="lbl-amount" dir="auto">Amount</p>
+              <p class="card-value is-amount" id="val-amount" dir="auto"></p>
             </div>
           </div>
 
           <div class="card-row">
-            <p class="card-label" id="lbl-carry">Carry these</p>
-            <p class="card-value" id="val-carry-empty"></p>
-            <ul class="card-list" id="val-carry-list" hidden></ul>
+            <p class="card-label" id="lbl-carry" dir="auto">Carry these</p>
+            <p class="card-value" id="val-carry-empty" dir="auto"></p>
+            <ul class="card-list" id="val-carry-list" dir="auto" hidden></ul>
           </div>
         </div>
 
         <div class="card-footer">
           <button id="listen-btn" class="listen-btn" type="button">
             <span id="listen-icon" aria-hidden="true">🔊</span>
-            <span id="listen-label">Listen</span>
+            <span id="listen-label" dir="auto">Listen</span>
           </button>
+          <p id="audio-unavailable-msg" class="audio-unavailable" hidden>Audio not available for this language</p>
 
           <div id="card-footer-actions" class="card-footer-actions single">
             <a id="whatsapp-btn" class="card-action-btn whatsapp-btn" href="https://wa.me/" target="_blank"
@@ -820,12 +831,13 @@
             <audio id="audio-player" controls></audio>
           </div>
 
-          <p id="card-disclaimer" class="card-disclaimer">Check important details against the original notice.</p>
+          <p id="card-disclaimer" class="card-disclaimer" dir="auto">Check important details against the original notice.</p>
         </div>
       </article>
     </section>
   </main>
 
+  <script src="/languages.js"></script>
   <script>
     const MAX_COMPRESSED_BYTES = 2.8 * 1024 * 1024;
     const HARD_LIMIT_BYTES = 3 * 1024 * 1024;
@@ -834,6 +846,15 @@
     const TRANSLATE_CHUNK_LIMIT = 480; // Safely under /api/translate's 500-char limit
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
+    const LANG_STORAGE_KEY = "notice_reader_lang";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v1";
+
+    const {
+      LANGUAGES,
+      isValidLanguageCode,
+      isTtsSupported,
+      formatLanguageLabel,
+    } = window.NOTICE_LANGUAGES;
 
     const I18N = {
       "en-IN": {
@@ -920,7 +941,7 @@
     // Elements - Action Card
     const cardSection = document.getElementById("card-section");
     const actionCardEl = document.getElementById("action-card");
-    const langPills = Array.from(document.querySelectorAll(".lang-pill"));
+    const cardTargetLang = document.getElementById("card-target-lang");
     const translateStatusEl = document.getElementById("translate-status");
     const translateErrorWrap = document.getElementById("translate-error-wrap");
     const retryTranslateBtn = document.getElementById("retry-translate-btn");
@@ -933,6 +954,7 @@
     const valAction = document.getElementById("val-action");
     const lblDeadline = document.getElementById("lbl-deadline");
     const valDeadline = document.getElementById("val-deadline");
+    const deadlineCountdown = document.getElementById("deadline-countdown");
     const lblAmount = document.getElementById("lbl-amount");
     const valAmount = document.getElementById("val-amount");
     const lblCarry = document.getElementById("lbl-carry");
@@ -941,6 +963,7 @@
     const listenBtn = document.getElementById("listen-btn");
     const listenIcon = document.getElementById("listen-icon");
     const listenLabel = document.getElementById("listen-label");
+    const audioUnavailableMsg = document.getElementById("audio-unavailable-msg");
     const cardFooterActions = document.getElementById("card-footer-actions");
     const whatsappBtn = document.getElementById("whatsapp-btn");
     const whatsappLabel = document.getElementById("whatsapp-label");
@@ -956,14 +979,122 @@
     let currentPreviewUrl = null;
     let activePollController = null;
     let sourceCard = null;
+    let sourceCardLang = "en-IN";
     let currentLang = "en-IN";
     let cardCache = {};
+    let uiStringsCache = loadUiStringsCache();
     let displayedCard = null;
     let currentAudioUrl = null;
     let currentAudioLang = null;
     let isTranslating = false;
     let isSpeaking = false;
     let translateRequestId = 0;
+
+    const TRANSLATABLE_UI_KEYS = [
+      "what",
+      "action",
+      "deadline",
+      "amount",
+      "carry",
+      "notMentioned",
+      "listen",
+      "stop",
+      "shareWhatsapp",
+      "addReminder",
+      "disclaimer",
+      "verifyWarning",
+      "generatingAudio",
+    ];
+
+    function loadUiStringsCache() {
+      const cache = {};
+      for (const [code, strings] of Object.entries(I18N)) {
+        cache[code] = { ...strings };
+      }
+      try {
+        const raw = localStorage.getItem(UI_CACHE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            for (const [code, strings] of Object.entries(parsed)) {
+              if (!cache[code] && isValidLanguageCode(code) && strings && typeof strings === "object") {
+                cache[code] = { ...I18N["en-IN"], ...strings };
+              }
+            }
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return cache;
+    }
+
+    function saveUiStringsCache() {
+      try {
+        const persistable = {};
+        for (const [code, strings] of Object.entries(uiStringsCache)) {
+          if (!Object.prototype.hasOwnProperty.call(I18N, code)) {
+            persistable[code] = strings;
+          }
+        }
+        localStorage.setItem(UI_CACHE_STORAGE_KEY, JSON.stringify(persistable));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function getUiStrings(langCode) {
+      return uiStringsCache[langCode] || I18N[langCode] || I18N["en-IN"];
+    }
+
+    function populateLanguageSelects() {
+      extractLanguage.innerHTML = "";
+      const autoOption = document.createElement("option");
+      autoOption.value = "indic";
+      autoOption.textContent = "Auto / Indic";
+      extractLanguage.appendChild(autoOption);
+
+      for (const lang of LANGUAGES) {
+        const opt = document.createElement("option");
+        opt.value = lang.code;
+        opt.textContent = formatLanguageLabel(lang);
+        if (lang.code === "en-IN") {
+          opt.selected = true;
+        }
+        extractLanguage.appendChild(opt);
+      }
+
+      for (const selectEl of [photoTargetLang, textTargetLang, cardTargetLang]) {
+        selectEl.innerHTML = "";
+        for (const lang of LANGUAGES) {
+          const opt = document.createElement("option");
+          opt.value = lang.code;
+          opt.textContent = formatLanguageLabel(lang);
+          selectEl.appendChild(opt);
+        }
+      }
+    }
+
+    function loadSavedLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && isValidLanguageCode(saved)) {
+          return saved;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return "en-IN";
+    }
+
+    function saveLanguage(langCode) {
+      if (!isValidLanguageCode(langCode)) return;
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, langCode);
+      } catch {
+        // Ignore storage errors
+      }
+    }
 
     // Helpers
     function setBanner(el, message, type) {
@@ -1002,16 +1133,21 @@
       if (textTargetLang.value !== langCode) {
         textTargetLang.value = langCode;
       }
-      for (const pill of langPills) {
-        const active = pill.dataset.lang === langCode;
-        pill.classList.toggle("active", active);
-        pill.setAttribute("aria-pressed", String(active));
+      if (cardTargetLang.value !== langCode) {
+        cardTargetLang.value = langCode;
       }
     }
 
-    function setLangPillsDisabled(disabled) {
-      for (const pill of langPills) {
-        pill.disabled = disabled;
+    function setCardLangDisabled(disabled) {
+      cardTargetLang.disabled = disabled;
+    }
+
+    function updateAudioAvailability(langCode) {
+      const supported = isTtsSupported(langCode);
+      listenBtn.hidden = !supported;
+      audioUnavailableMsg.hidden = supported;
+      if (!supported) {
+        audioWrap.hidden = true;
       }
     }
 
@@ -1029,11 +1165,16 @@
     }
 
     function updateListenButton(playing) {
-      const strings = I18N[currentLang] || I18N["en-IN"];
+      const strings = getUiStrings(currentLang);
       listenBtn.classList.toggle("is-playing", playing);
       listenIcon.textContent = playing ? "■" : "🔊";
       listenLabel.textContent = playing ? strings.stop : strings.listen;
     }
+
+    populateLanguageSelects();
+    currentLang = loadSavedLanguage();
+    syncTargetLangSelects(currentLang);
+    updateAudioAvailability(currentLang);
 
     function switchTab(mode) {
       const isPhoto = mode === "photo";
@@ -1049,19 +1190,17 @@
     tabText.addEventListener("click", () => switchTab("text"));
 
     // Script detection & chunking for /api/translate (500-char limit)
-    function shouldSkipTranslation(text, languageCode) {
-      const hasDevanagari = /[\u0900-\u097F]/.test(text);
-      const hasTelugu = /[\u0C00-\u0C7F]/.test(text);
-      const hasEnglishLetters = /[A-Za-z]/.test(text);
-
-      if (languageCode === "en-IN") {
-        return !hasDevanagari && !hasTelugu;
+    function shouldSkipTranslation(text, targetLang, sourceLang) {
+      if (sourceLang && sourceLang !== "auto" && sourceLang !== "indic" && sourceLang === targetLang) {
+        return true;
       }
-      if (languageCode === "hi-IN") {
-        return hasDevanagari && !hasEnglishLetters;
-      }
-      if (languageCode === "te-IN") {
-        return hasTelugu && !hasEnglishLetters;
+      if (targetLang === "en-IN") {
+        // Skip only if there are no non-Latin letters in the text.
+        try {
+          return !/[^\p{Script=Latin}\P{L}]/u.test(text);
+        } catch {
+          return !/[\u0900-\u0DFF\u0600-\u06FF\u1C50-\u1C7F\uABC0-\uABFF]/.test(text);
+        }
       }
       return false;
     }
@@ -1106,10 +1245,10 @@
       return chunks;
     }
 
-    async function translateString(text, targetLang) {
+    async function translateString(text, targetLang, sourceLang = "auto") {
       const cleaned = typeof text === "string" ? text.trim() : "";
       if (!cleaned) return null;
-      if (shouldSkipTranslation(cleaned, targetLang)) return cleaned;
+      if (shouldSkipTranslation(cleaned, targetLang, sourceLang)) return cleaned;
 
       const chunks = splitIntoChunks(cleaned, TRANSLATE_CHUNK_LIMIT);
       const translatedChunks = [];
@@ -1120,6 +1259,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             input: chunk,
+            source_language_code: sourceLang,
             target_language_code: targetLang,
           }),
         });
@@ -1137,7 +1277,45 @@
       return translatedChunks.join(" ");
     }
 
-    async function translateCard(card, targetLang) {
+    async function ensureUiStrings(langCode) {
+      if (uiStringsCache[langCode]) {
+        return uiStringsCache[langCode];
+      }
+
+      const fallback = I18N["en-IN"];
+      const translated = { ...fallback };
+      let allSucceeded = true;
+
+      await Promise.all(
+        TRANSLATABLE_UI_KEYS.map(async (key) => {
+          try {
+            const val = await translateString(fallback[key], langCode, "en-IN");
+            if (val && val.trim()) {
+              translated[key] = val.trim();
+            } else {
+              allSucceeded = false;
+            }
+          } catch {
+            allSucceeded = false;
+            translated[key] = fallback[key];
+          }
+        })
+      );
+
+      // Never allow blank warning banner or disclaimer
+      translated.verifyWarning = translated.verifyWarning || fallback.verifyWarning;
+      translated.disclaimer = translated.disclaimer || fallback.disclaimer;
+
+      // Only cache permanently when every string succeeded so partial failures retry later
+      if (allSucceeded) {
+        uiStringsCache[langCode] = translated;
+        saveUiStringsCache();
+      }
+
+      return translated;
+    }
+
+    async function translateCard(card, targetLang, sourceLang = "auto") {
       const result = {
         sender: card.sender || null,
         what_it_is: card.what_it_is || null,
@@ -1153,7 +1331,7 @@
       for (const key of ["sender", "what_it_is", "action_required", "deadline", "amount"]) {
         if (result[key]) {
           tasks.push(
-            translateString(result[key], targetLang).then((translated) => {
+            translateString(result[key], targetLang, sourceLang).then((translated) => {
               result[key] = translated;
             })
           );
@@ -1162,10 +1340,8 @@
 
       if (result.documents_needed && result.documents_needed.length > 0) {
         const items = result.documents_needed;
-        // Join with newline only if short? Safer: translate each item individually
-        // if few, or group under the 480-char limit so we never lose item boundaries.
         tasks.push(
-          Promise.all(items.map((item) => translateString(item, targetLang))).then((translatedItems) => {
+          Promise.all(items.map((item) => translateString(item, targetLang, sourceLang))).then((translatedItems) => {
             result.documents_needed = translatedItems.filter(Boolean);
           })
         );
@@ -1185,21 +1361,41 @@
       }
     }
 
-    function renderActionCard(card, langCode) {
-      displayedCard = card;
-      const strings = I18N[langCode] || I18N["en-IN"];
+    function getDeadlineCountdownInfo(dateObj) {
+      if (!dateObj) return null;
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const dueUtc = Date.UTC(dateObj.year, dateObj.month - 1, dateObj.day);
+      const diffDays = Math.round((dueUtc - todayUtc) / 86400000);
 
-      lblWhat.textContent = strings.what;
-      lblAction.textContent = strings.action;
-      lblDeadline.textContent = strings.deadline;
-      lblAmount.textContent = strings.amount;
-      lblCarry.textContent = strings.carry;
-      whatsappLabel.textContent = strings.shareWhatsapp;
-      reminderLabel.textContent = strings.addReminder;
-      cardDisclaimer.textContent = strings.disclaimer;
+      if (diffDays > 0) {
+        return {
+          text: diffDays === 1 ? "1 day left" : `${diffDays} days left`,
+          className: "is-upcoming",
+        };
+      }
+      if (diffDays === 0) {
+        return { text: "Due today", className: "is-today" };
+      }
+      return { text: "Date passed", className: "is-passed" };
+    }
+
+    function renderActionCard(card, langCode, uiStringsOverride = null) {
+      displayedCard = card;
+      const fallback = I18N["en-IN"];
+      const strings = uiStringsOverride || getUiStrings(langCode);
+
+      lblWhat.textContent = strings.what || fallback.what;
+      lblAction.textContent = strings.action || fallback.action;
+      lblDeadline.textContent = strings.deadline || fallback.deadline;
+      lblAmount.textContent = strings.amount || fallback.amount;
+      lblCarry.textContent = strings.carry || fallback.carry;
+      whatsappLabel.textContent = strings.shareWhatsapp || fallback.shareWhatsapp;
+      reminderLabel.textContent = strings.addReminder || fallback.addReminder;
+      cardDisclaimer.textContent = strings.disclaimer || fallback.disclaimer;
 
       if (card.asks_for_otp_pin_or_link_payment === true) {
-        verifyBannerText.textContent = strings.verifyWarning;
+        verifyBannerText.textContent = strings.verifyWarning || fallback.verifyWarning;
         verifyBanner.hidden = false;
       } else {
         verifyBanner.hidden = true;
@@ -1213,10 +1409,11 @@
         cardSender.hidden = true;
       }
 
-      setCardFieldText(valWhat, card.what_it_is, strings.notMentioned);
-      setCardFieldText(valAction, card.action_required, strings.notMentioned);
-      setCardFieldText(valDeadline, card.deadline, strings.notMentioned);
-      setCardFieldText(valAmount, card.amount, strings.notMentioned);
+      const emptyLabel = strings.notMentioned || fallback.notMentioned;
+      setCardFieldText(valWhat, card.what_it_is, emptyLabel);
+      setCardFieldText(valAction, card.action_required, emptyLabel);
+      setCardFieldText(valDeadline, card.deadline, emptyLabel);
+      setCardFieldText(valAmount, card.amount, emptyLabel);
 
       const docs = Array.isArray(card.documents_needed)
         ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
@@ -1228,23 +1425,35 @@
         valCarryList.hidden = false;
         for (const doc of docs) {
           const li = document.createElement("li");
+          li.setAttribute("dir", "auto");
           li.textContent = doc.trim();
           valCarryList.appendChild(li);
         }
       } else {
         valCarryList.hidden = true;
         valCarryEmpty.hidden = false;
-        setCardFieldText(valCarryEmpty, null, strings.notMentioned);
+        setCardFieldText(valCarryEmpty, null, emptyLabel);
+      }
+
+      // Show deadline countdown and "Add reminder" only when a real calendar date is parsed
+      const parsedDate = parseDeadlineDate(sourceCard?.deadline);
+      const countdown = getDeadlineCountdownInfo(parsedDate);
+      if (countdown) {
+        deadlineCountdown.textContent = countdown.text;
+        deadlineCountdown.className = `deadline-badge ${countdown.className}`;
+        deadlineCountdown.hidden = false;
+      } else {
+        deadlineCountdown.textContent = "";
+        deadlineCountdown.hidden = true;
       }
 
       // Update WhatsApp share link
-      whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(buildShareText(card, langCode))}`;
+      whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(buildShareText(card, langCode, strings))}`;
 
-      // Show "Add reminder" only when a real calendar date exists on the original card
-      const parsedDate = parseDeadlineDate(sourceCard?.deadline);
       reminderBtn.hidden = !parsedDate;
       cardFooterActions.classList.toggle("single", !parsedDate);
 
+      updateAudioAvailability(langCode);
       updateListenButton(!audioPlayer.paused && !audioPlayer.ended && Boolean(audioPlayer.src));
       cardSection.hidden = false;
     }
@@ -1254,40 +1463,58 @@
 
       const reqId = ++translateRequestId;
       currentLang = langCode;
+      saveLanguage(langCode);
       syncTargetLangSelects(langCode);
+      updateAudioAvailability(langCode);
       resetAudio();
       translateErrorWrap.hidden = true;
 
-      if (cardCache[langCode]) {
+      if (cardCache[langCode] && uiStringsCache[langCode]) {
         setBanner(translateStatusEl, "", "");
         actionCardEl.classList.remove("translating-overlay");
-        renderActionCard(cardCache[langCode], langCode);
+        renderActionCard(cardCache[langCode], langCode, uiStringsCache[langCode]);
         if (scrollIntoView) {
           cardSection.scrollIntoView({ behavior: "smooth", block: "start" });
         }
         return;
       }
 
-      // Render source card immediately with localized labels while translating
-      renderActionCard(sourceCard, langCode);
+      // Render source card immediately with cached/English labels while translating
+      renderActionCard(sourceCard, langCode, getUiStrings(langCode));
       if (scrollIntoView) {
         cardSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
+      const langMeta = window.NOTICE_LANGUAGES.getLanguage(langCode);
+      const langDisplayName = langMeta ? langMeta.name : langCode;
+
       isTranslating = true;
-      setLangPillsDisabled(true);
+      setCardLangDisabled(true);
       listenBtn.disabled = true;
       actionCardEl.classList.add("translating-overlay");
-      setBanner(translateStatusEl, (I18N[langCode] || I18N["en-IN"]).translating, "loading");
+      setBanner(
+        translateStatusEl,
+        uiStringsCache[langCode]?.translating || `Translating card to ${langDisplayName}...`,
+        "loading"
+      );
 
       try {
-        const translated = await translateCard(sourceCard, langCode);
+        const uiPromise = ensureUiStrings(langCode);
+        const cardPromise = cardCache[langCode]
+          ? Promise.resolve(cardCache[langCode])
+          : translateCard(sourceCard, langCode, sourceCardLang);
+
+        const [uiStrings, translatedCard] = await Promise.all([uiPromise, cardPromise]);
         if (reqId !== translateRequestId) return;
-        cardCache[langCode] = translated;
-        renderActionCard(translated, langCode);
+        cardCache[langCode] = translatedCard;
+        renderActionCard(translatedCard, langCode, uiStrings);
         setBanner(translateStatusEl, "", "");
       } catch (error) {
         if (reqId !== translateRequestId) return;
+        // Still try to apply translated UI strings if available, otherwise English
+        const uiStrings = await ensureUiStrings(langCode).catch(() => I18N["en-IN"]);
+        if (reqId !== translateRequestId) return;
+        renderActionCard(sourceCard, langCode, uiStrings);
         setBanner(
           translateStatusEl,
           error.message || "Could not translate card. Showing original extracted text.",
@@ -1297,56 +1524,55 @@
       } finally {
         if (reqId === translateRequestId) {
           isTranslating = false;
-          setLangPillsDisabled(false);
+          setCardLangDisabled(false);
           listenBtn.disabled = isSpeaking;
           actionCardEl.classList.remove("translating-overlay");
         }
       }
     }
 
-    async function handleNewCard(card, targetLang) {
+    async function handleNewCard(card, targetLang, docSourceLang = "auto") {
       sourceCard = card;
+      sourceCardLang = docSourceLang || "auto";
       cardCache = {};
+      if (sourceCardLang !== "auto" && sourceCardLang !== "indic") {
+        cardCache[sourceCardLang] = card;
+      }
       await showCardInLanguage(targetLang, { scrollIntoView: true });
     }
 
     // Language switchers
-    for (const pill of langPills) {
-      pill.addEventListener("click", () => {
-        const lang = pill.dataset.lang;
-        if (!lang || lang === currentLang && cardCache[lang]) return;
-        if (sourceCard) {
-          showCardInLanguage(lang);
-        } else {
-          currentLang = lang;
-          syncTargetLangSelects(lang);
-        }
-      });
+    function onLanguageSelectionChange(lang) {
+      if (!isValidLanguageCode(lang)) return;
+      saveLanguage(lang);
+      syncTargetLangSelects(lang);
+      updateAudioAvailability(lang);
+      if (sourceCard) {
+        showCardInLanguage(lang);
+      } else {
+        currentLang = lang;
+      }
     }
 
-    photoTargetLang.addEventListener("change", () => {
-      const lang = photoTargetLang.value;
-      syncTargetLangSelects(lang);
-      if (sourceCard) showCardInLanguage(lang);
-    });
-
-    textTargetLang.addEventListener("change", () => {
-      const lang = textTargetLang.value;
-      syncTargetLangSelects(lang);
-      if (sourceCard) showCardInLanguage(lang);
-    });
+    cardTargetLang.addEventListener("change", () => onLanguageSelectionChange(cardTargetLang.value));
+    photoTargetLang.addEventListener("change", () => onLanguageSelectionChange(photoTargetLang.value));
+    textTargetLang.addEventListener("change", () => onLanguageSelectionChange(textTargetLang.value));
 
     retryTranslateBtn.addEventListener("click", () => {
       if (sourceCard) {
         delete cardCache[currentLang];
+        if (!Object.prototype.hasOwnProperty.call(I18N, currentLang)) {
+          delete uiStringsCache[currentLang];
+        }
         showCardInLanguage(currentLang);
       }
     });
 
     // Share text (WhatsApp) and Calendar (.ics) helpers
-    function buildShareText(card, langCode) {
-      const strings = I18N[langCode] || I18N["en-IN"];
-      const notMentioned = strings.notMentioned;
+    function buildShareText(card, langCode, uiStringsOverride = null) {
+      const fallback = I18N["en-IN"];
+      const strings = uiStringsOverride || getUiStrings(langCode);
+      const notMentioned = strings.notMentioned || fallback.notMentioned;
       const docs = Array.isArray(card.documents_needed)
         ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
         : [];
@@ -1354,19 +1580,19 @@
 
       const lines = [];
       if (card.asks_for_otp_pin_or_link_payment === true) {
-        lines.push(`⚠ ${strings.verifyWarning}`);
+        lines.push(`⚠ ${strings.verifyWarning || fallback.verifyWarning}`);
         lines.push("");
       }
       if (card.sender && card.sender.trim()) {
         lines.push(card.sender.trim());
       }
-      lines.push(`${strings.what}: ${card.what_it_is || notMentioned}`);
-      lines.push(`${strings.action}: ${card.action_required || notMentioned}`);
-      lines.push(`${strings.deadline}: ${card.deadline || notMentioned}`);
-      lines.push(`${strings.amount}: ${card.amount || notMentioned}`);
-      lines.push(`${strings.carry}: ${carryValue}`);
+      lines.push(`${strings.what || fallback.what}: ${card.what_it_is || notMentioned}`);
+      lines.push(`${strings.action || fallback.action}: ${card.action_required || notMentioned}`);
+      lines.push(`${strings.deadline || fallback.deadline}: ${card.deadline || notMentioned}`);
+      lines.push(`${strings.amount || fallback.amount}: ${card.amount || notMentioned}`);
+      lines.push(`${strings.carry || fallback.carry}: ${carryValue}`);
       lines.push("");
-      lines.push(strings.disclaimer);
+      lines.push(strings.disclaimer || fallback.disclaimer);
       return lines.join("\n");
     }
 
@@ -1561,8 +1787,9 @@
 
     // Listen button (reads the whole card via /api/speak)
     function buildSpeechText(card, langCode) {
-      const strings = I18N[langCode] || I18N["en-IN"];
-      const notMentioned = strings.notMentioned;
+      const fallback = I18N["en-IN"];
+      const strings = getUiStrings(langCode);
+      const notMentioned = strings.notMentioned || fallback.notMentioned;
       const docs = Array.isArray(card.documents_needed)
         ? card.documents_needed.filter((item) => typeof item === "string" && item.trim())
         : [];
@@ -1570,16 +1797,16 @@
 
       const parts = [];
       if (card.asks_for_otp_pin_or_link_payment === true) {
-        parts.push(strings.verifyWarning);
+        parts.push(strings.verifyWarning || fallback.verifyWarning);
       }
       if (card.sender && card.sender.trim()) {
         parts.push(card.sender.trim());
       }
-      parts.push(`${strings.what}: ${card.what_it_is || notMentioned}.`);
-      parts.push(`${strings.action}: ${card.action_required || notMentioned}.`);
-      parts.push(`${strings.deadline}: ${card.deadline || notMentioned}.`);
-      parts.push(`${strings.amount}: ${card.amount || notMentioned}.`);
-      parts.push(`${strings.carry}: ${carryValue}.`);
+      parts.push(`${strings.what || fallback.what}: ${card.what_it_is || notMentioned}.`);
+      parts.push(`${strings.action || fallback.action}: ${card.action_required || notMentioned}.`);
+      parts.push(`${strings.deadline || fallback.deadline}: ${card.deadline || notMentioned}.`);
+      parts.push(`${strings.amount || fallback.amount}: ${card.amount || notMentioned}.`);
+      parts.push(`${strings.carry || fallback.carry}: ${carryValue}.`);
 
       let full = parts.join(" ");
       if (full.length > SPEAK_MAX_LENGTH) {
@@ -1593,7 +1820,7 @@
     audioPlayer.addEventListener("ended", () => updateListenButton(false));
 
     listenBtn.addEventListener("click", async () => {
-      if (!displayedCard || isTranslating || isSpeaking) return;
+      if (!displayedCard || isTranslating || isSpeaking || !isTtsSupported(currentLang)) return;
 
       // Toggle stop if currently playing
       if (!audioPlayer.paused && !audioPlayer.ended && currentAudioUrl) {
@@ -1614,12 +1841,12 @@
       }
 
       const speechText = buildSpeechText(displayedCard, currentLang);
-      const strings = I18N[currentLang] || I18N["en-IN"];
+      const strings = getUiStrings(currentLang);
 
       isSpeaking = true;
       listenBtn.disabled = true;
-      setLangPillsDisabled(true);
-      setBanner(speakStatusEl, strings.generatingAudio, "loading");
+      setCardLangDisabled(true);
+      setBanner(speakStatusEl, strings.generatingAudio || I18N["en-IN"].generatingAudio, "loading");
 
       try {
         const response = await fetch("/api/speak", {
@@ -1658,7 +1885,7 @@
       } finally {
         isSpeaking = false;
         listenBtn.disabled = isTranslating;
-        setLangPillsDisabled(isTranslating);
+        setCardLangDisabled(isTranslating);
       }
     });
 
@@ -1897,7 +2124,11 @@
                 : "",
               jobStatus === "partially_completed" ? "info" : ""
             );
-            await handleNewCard(statusData.action_card || {}, photoTargetLang.value);
+            await handleNewCard(
+              statusData.action_card || {},
+              photoTargetLang.value,
+              extractLanguage.value
+            );
             return;
           }
 
@@ -1962,7 +2193,11 @@
         }
 
         setBanner(textStatusEl, "", "");
-        await handleNewCard(data.action_card, textTargetLang.value);
+        await handleNewCard(
+          data.action_card,
+          textTargetLang.value,
+          data.source_language || "en-IN"
+        );
       } catch (error) {
         setBanner(textStatusEl, error.message || "Something went wrong.", "error");
       } finally {
