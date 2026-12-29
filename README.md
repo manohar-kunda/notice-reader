@@ -20,6 +20,17 @@ A mobile-first web app powered by Sarvam AI that turns uploaded notice photos or
 - **Share & remind**:
   - **Share on WhatsApp** opens a `wa.me` link prefilled with the card text.
   - **Add reminder** downloads an `.ics` calendar event (with a 1-day-before reminder) only when a real calendar date exists in the deadline.
+- **My notices (device-only)**:
+  - Save action cards directly in browser `localStorage` — stores only card fields, source language, saved date, and the full resolved deadline date (`YYYY-MM-DD`) so yearless dates never shift to a later year after passing. Never saves photos, pasted text, or audio.
+  - Sorted by nearest deadline first with undated notices last, showing **X days left**, **Due today**, or **Date passed**.
+  - Duplicate prevention and clear messages if browser storage is full or blocked.
+  - Open any saved notice in the currently selected language with **Listen**, **Share**, and **Reminder** working.
+  - **Mark as done** moves a notice into a **Done** section (with **Undo**), and **Delete** / **Delete all** use in-page confirmations.
+- **Install on home screen (PWA)**:
+  - Includes a web app manifest (`public/manifest.webmanifest`), `192×192` and `512×512` icons, and a minimal service worker (`public/sw.js`) that never caches `/api/` responses and uses network-first for app shell files so updates arrive immediately after deployment.
+  - Shows an **Install app** button where supported (`beforeinstallprompt`) and short **Add to Home Screen** instructions on iPhone.
+- **Large text**:
+  - **Large text** toggle enlarges all text and remembers the preference in `localStorage`, with wrapping tuned for 360px-wide screens.
 - **Original notice disclaimer**: Every card reminds users to *"Check important details against the original notice."*
 
 ## Project Structure
@@ -32,8 +43,12 @@ api/
   translate.js       # Translates text via mayura:v1 (11 langs) or sarvam-translate:v1 (all 23 langs)
   speak.js           # Generates WAV audio via Sarvam Text-to-Speech (11 Bulbul v3 languages)
 public/
-  languages.js       # Shared UMD list of English + 22 scheduled Indian languages & model/TTS metadata
-  index.html         # Single-page mobile-first frontend
+  languages.js           # Shared UMD list of English + 22 scheduled Indian languages & model/TTS metadata
+  index.html             # Single-page mobile-first frontend
+  manifest.webmanifest   # Web app manifest for home-screen installation
+  sw.js                  # Minimal service worker (never caches /api/, network-first for app shell)
+  icon-192.png           # 192×192 home-screen icon
+  icon-512.png           # 512×512 home-screen icon
 package.json
 ```
 
