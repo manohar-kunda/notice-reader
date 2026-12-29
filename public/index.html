@@ -844,6 +844,9 @@
     const POLL_INTERVAL_MS = 2000;
     const MAX_POLL_ATTEMPTS = 60;
     const TRANSLATE_CHUNK_LIMIT = 480; // Safely under /api/translate's 500-char limit
+    const TRANSLATE_MAX_CONCURRENCY = 3;
+    const TRANSLATE_MAX_RETRIES = 2;
+    const TRANSLATE_RETRY_DELAYS_MS = [300, 800];
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
     const LANG_STORAGE_KEY = "notice_reader_lang";
@@ -989,6 +992,7 @@
     let isTranslating = false;
     let isSpeaking = false;
     let translateRequestId = 0;
+    let activeTranslateController = null;
 
     const TRANSLATABLE_UI_KEYS = [
       "what",
@@ -1245,7 +1249,103 @@
       return chunks;
     }
 
-    async function translateString(text, targetLang, sourceLang = "auto") {
+    function createRequestLimiter(maxConcurrent) {
+      let activeCount = 0;
+      const queue = [];
+
+      function runNext() {
+        while (activeCount < maxConcurrent && queue.length > 0) {
+          const item = queue.shift();
+          if (item.signal && item.signal.aborted) {
+            item.reject(new DOMException("Aborted", "AbortError"));
+            continue;
+          }
+          activeCount += 1;
+          Promise.resolve()
+            .then(() => item.fn())
+            .then(item.resolve, item.reject)
+            .finally(() => {
+              activeCount -= 1;
+              runNext();
+            });
+        }
+      }
+
+      return function limit(fn, signal) {
+        if (signal && signal.aborted) {
+          return Promise.reject(new DOMException("Aborted", "AbortError"));
+        }
+        return new Promise((resolve, reject) => {
+          queue.push({ fn, signal, resolve, reject });
+          runNext();
+        });
+      };
+    }
+
+    const translateLimiter = createRequestLimiter(TRANSLATE_MAX_CONCURRENCY);
+
+    function isRetryableStatus(status) {
+      return status === 429 || (status >= 500 && status <= 599);
+    }
+
+    async function fetchTranslateChunk(chunk, sourceLang, targetLang, signal) {
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= TRANSLATE_MAX_RETRIES; attempt += 1) {
+        if (signal && signal.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
+        let response;
+        try {
+          response = await translateLimiter(
+            () =>
+              fetch("/api/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  input: chunk,
+                  source_language_code: sourceLang,
+                  target_language_code: targetLang,
+                }),
+                signal,
+              }),
+            signal
+          );
+        } catch (error) {
+          if (error?.name === "AbortError" || (signal && signal.aborted)) {
+            throw new DOMException("Aborted", "AbortError");
+          }
+          lastError = error;
+          if (attempt < TRANSLATE_MAX_RETRIES) {
+            await sleep(TRANSLATE_RETRY_DELAYS_MS[attempt], signal);
+            continue;
+          }
+          throw lastError;
+        }
+
+        const data = await response.json().catch(() => null);
+        if (response.ok) {
+          if (!data?.translated_text) {
+            throw new Error("No translated text returned by translation service.");
+          }
+          return data.translated_text.trim();
+        }
+
+        lastError = new Error(data?.error || "Failed to translate notice card.");
+        lastError.status = response.status;
+
+        if (isRetryableStatus(response.status) && attempt < TRANSLATE_MAX_RETRIES) {
+          await sleep(TRANSLATE_RETRY_DELAYS_MS[attempt], signal);
+          continue;
+        }
+        throw lastError;
+      }
+
+      throw lastError || new Error("Failed to translate notice card.");
+    }
+
+    async function translateString(text, targetLang, sourceLang = "auto", { signal } = {}) {
       const cleaned = typeof text === "string" ? text.trim() : "";
       if (!cleaned) return null;
       if (shouldSkipTranslation(cleaned, targetLang, sourceLang)) return cleaned;
@@ -1254,68 +1354,61 @@
       const translatedChunks = [];
 
       for (const chunk of chunks) {
-        const response = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            input: chunk,
-            source_language_code: sourceLang,
-            target_language_code: targetLang,
-          }),
-        });
-
-        const data = await response.json().catch(() => null);
-        if (!response.ok) {
-          throw new Error(data?.error || "Failed to translate notice card.");
-        }
-        if (!data?.translated_text) {
-          throw new Error("No translated text returned by translation service.");
-        }
-        translatedChunks.push(data.translated_text.trim());
+        const translatedChunk = await fetchTranslateChunk(chunk, sourceLang, targetLang, signal);
+        translatedChunks.push(translatedChunk);
       }
 
       return translatedChunks.join(" ");
     }
 
-    async function ensureUiStrings(langCode) {
+    async function ensureUiStrings(langCode, { signal } = {}) {
       if (uiStringsCache[langCode]) {
-        return uiStringsCache[langCode];
+        return { strings: uiStringsCache[langCode], hasFailures: false };
       }
 
       const fallback = I18N["en-IN"];
       const translated = { ...fallback };
-      let allSucceeded = true;
+      let hasFailures = false;
+      let aborted = false;
 
       await Promise.all(
         TRANSLATABLE_UI_KEYS.map(async (key) => {
           try {
-            const val = await translateString(fallback[key], langCode, "en-IN");
+            const val = await translateString(fallback[key], langCode, "en-IN", { signal });
             if (val && val.trim()) {
               translated[key] = val.trim();
             } else {
-              allSucceeded = false;
+              hasFailures = true;
             }
-          } catch {
-            allSucceeded = false;
+          } catch (error) {
+            if (error?.name === "AbortError" || (signal && signal.aborted)) {
+              aborted = true;
+              return;
+            }
+            hasFailures = true;
             translated[key] = fallback[key];
           }
         })
       );
+
+      if (aborted || (signal && signal.aborted)) {
+        throw new DOMException("Aborted", "AbortError");
+      }
 
       // Never allow blank warning banner or disclaimer
       translated.verifyWarning = translated.verifyWarning || fallback.verifyWarning;
       translated.disclaimer = translated.disclaimer || fallback.disclaimer;
 
       // Only cache permanently when every string succeeded so partial failures retry later
-      if (allSucceeded) {
+      if (!hasFailures) {
         uiStringsCache[langCode] = translated;
         saveUiStringsCache();
       }
 
-      return translated;
+      return { strings: translated, hasFailures };
     }
 
-    async function translateCard(card, targetLang, sourceLang = "auto") {
+    async function translateCard(card, targetLang, sourceLang = "auto", { signal } = {}) {
       const result = {
         sender: card.sender || null,
         what_it_is: card.what_it_is || null,
@@ -1327,13 +1420,30 @@
       };
 
       const tasks = [];
+      let hasFailures = false;
+      let aborted = false;
 
       for (const key of ["sender", "what_it_is", "action_required", "deadline", "amount"]) {
         if (result[key]) {
+          const originalValue = result[key];
           tasks.push(
-            translateString(result[key], targetLang, sourceLang).then((translated) => {
-              result[key] = translated;
-            })
+            translateString(originalValue, targetLang, sourceLang, { signal })
+              .then((translated) => {
+                if (translated && translated.trim()) {
+                  result[key] = translated;
+                } else {
+                  hasFailures = true;
+                  result[key] = originalValue;
+                }
+              })
+              .catch((error) => {
+                if (error?.name === "AbortError" || (signal && signal.aborted)) {
+                  aborted = true;
+                  return;
+                }
+                hasFailures = true;
+                result[key] = originalValue;
+              })
           );
         }
       }
@@ -1341,14 +1451,36 @@
       if (result.documents_needed && result.documents_needed.length > 0) {
         const items = result.documents_needed;
         tasks.push(
-          Promise.all(items.map((item) => translateString(item, targetLang, sourceLang))).then((translatedItems) => {
+          Promise.all(
+            items.map((item) =>
+              translateString(item, targetLang, sourceLang, { signal })
+                .then((translated) => {
+                  if (translated && translated.trim()) {
+                    return translated;
+                  }
+                  hasFailures = true;
+                  return item;
+                })
+                .catch((error) => {
+                  if (error?.name === "AbortError" || (signal && signal.aborted)) {
+                    aborted = true;
+                    return item;
+                  }
+                  hasFailures = true;
+                  return item;
+                })
+            )
+          ).then((translatedItems) => {
             result.documents_needed = translatedItems.filter(Boolean);
           })
         );
       }
 
       await Promise.all(tasks);
-      return result;
+      if (aborted || (signal && signal.aborted)) {
+        throw new DOMException("Aborted", "AbortError");
+      }
+      return { card: result, hasFailures };
     }
 
     function setCardFieldText(el, value, emptyLabel) {
@@ -1461,6 +1593,11 @@
     async function showCardInLanguage(langCode, { scrollIntoView = false } = {}) {
       if (!sourceCard) return;
 
+      if (activeTranslateController) {
+        activeTranslateController.abort();
+        activeTranslateController = null;
+      }
+
       const reqId = ++translateRequestId;
       currentLang = langCode;
       saveLanguage(langCode);
@@ -1470,6 +1607,8 @@
       translateErrorWrap.hidden = true;
 
       if (cardCache[langCode] && uiStringsCache[langCode]) {
+        isTranslating = false;
+        listenBtn.disabled = isSpeaking;
         setBanner(translateStatusEl, "", "");
         actionCardEl.classList.remove("translating-overlay");
         renderActionCard(cardCache[langCode], langCode, uiStringsCache[langCode]);
@@ -1485,11 +1624,12 @@
         cardSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
+      const controller = new AbortController();
+      activeTranslateController = controller;
       const langMeta = window.NOTICE_LANGUAGES.getLanguage(langCode);
       const langDisplayName = langMeta ? langMeta.name : langCode;
 
       isTranslating = true;
-      setCardLangDisabled(true);
       listenBtn.disabled = true;
       actionCardEl.classList.add("translating-overlay");
       setBanner(
@@ -1499,22 +1639,35 @@
       );
 
       try {
-        const uiPromise = ensureUiStrings(langCode);
+        const uiPromise = ensureUiStrings(langCode, { signal: controller.signal });
         const cardPromise = cardCache[langCode]
-          ? Promise.resolve(cardCache[langCode])
-          : translateCard(sourceCard, langCode, sourceCardLang);
+          ? Promise.resolve({ card: cardCache[langCode], hasFailures: false })
+          : translateCard(sourceCard, langCode, sourceCardLang, { signal: controller.signal });
 
-        const [uiStrings, translatedCard] = await Promise.all([uiPromise, cardPromise]);
-        if (reqId !== translateRequestId) return;
-        cardCache[langCode] = translatedCard;
-        renderActionCard(translatedCard, langCode, uiStrings);
-        setBanner(translateStatusEl, "", "");
+        const [uiResult, cardResult] = await Promise.all([uiPromise, cardPromise]);
+        if (reqId !== translateRequestId || controller.signal.aborted) return;
+
+        if (!cardResult.hasFailures) {
+          cardCache[langCode] = cardResult.card;
+        }
+        renderActionCard(cardResult.card, langCode, uiResult.strings);
+
+        if (uiResult.hasFailures || cardResult.hasFailures) {
+          setBanner(
+            translateStatusEl,
+            "Some text could not be translated and is shown in English.",
+            "error"
+          );
+          translateErrorWrap.hidden = false;
+        } else {
+          setBanner(translateStatusEl, "", "");
+          translateErrorWrap.hidden = true;
+        }
       } catch (error) {
-        if (reqId !== translateRequestId) return;
-        // Still try to apply translated UI strings if available, otherwise English
-        const uiStrings = await ensureUiStrings(langCode).catch(() => I18N["en-IN"]);
-        if (reqId !== translateRequestId) return;
-        renderActionCard(sourceCard, langCode, uiStrings);
+        if (error?.name === "AbortError" || reqId !== translateRequestId || controller.signal.aborted) {
+          return;
+        }
+        renderActionCard(sourceCard, langCode, getUiStrings(langCode));
         setBanner(
           translateStatusEl,
           error.message || "Could not translate card. Showing original extracted text.",
@@ -1523,8 +1676,8 @@
         translateErrorWrap.hidden = false;
       } finally {
         if (reqId === translateRequestId) {
+          activeTranslateController = null;
           isTranslating = false;
-          setCardLangDisabled(false);
           listenBtn.disabled = isSpeaking;
           actionCardEl.classList.remove("translating-overlay");
         }
