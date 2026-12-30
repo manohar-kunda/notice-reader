@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { I18N } from "../i18n/strings.js";
+import { ReminderSettings } from "./ReminderSettings.jsx";
 import { SavedNoticeItem } from "./SavedNoticeItem.jsx";
 import { StatusBanner } from "./StatusBanner.jsx";
 
@@ -8,6 +9,7 @@ export function SavedNoticesPanel({
   currentLang,
   strings,
   saved,
+  reminders,
   onOpenNotice,
 }) {
   const fallback = I18N["en-IN"];
@@ -92,6 +94,8 @@ export function SavedNoticesPanel({
       )}
 
       <StatusBanner message={storageStatus.message} type={storageStatus.type} />
+
+      <ReminderSettings strings={strings} reminders={reminders} />
 
       {activeNotices.length === 0 ? (
         <p id="saved-empty" className="saved-empty" dir="auto">

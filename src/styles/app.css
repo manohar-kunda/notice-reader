@@ -1500,3 +1500,71 @@ audio {
     margin-top: 16px;
   }
 }
+
+/* Deadline push reminders */
+.reminder-settings {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reminder-settings-title {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.reminder-settings-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.reminder-ios-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: #1e3a8a;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.reminder-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reminder-action-btn {
+  min-height: 42px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.reminder-action-btn.is-danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.reminder-action-btn.is-danger:hover:not(:disabled),
+.reminder-action-btn.is-danger:active:not(:disabled) {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.reminder-active-summary {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #166534;
+}

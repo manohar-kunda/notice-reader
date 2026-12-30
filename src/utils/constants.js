@@ -15,8 +15,9 @@ export const ASK_MAX_AUDIO_BYTES = 2.5 * 1024 * 1024;
 
 // Exact same localStorage keys as the vanilla app so saved notices and preferences survive.
 export const LANG_STORAGE_KEY = "notice_reader_lang";
-export const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v8";
+export const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v9";
 export const IOS_HINT_DISMISSED_KEY = "notice_reader_ios_hint_dismissed";
 export const LARGE_TEXT_STORAGE_KEY = "notice_reader_large_text";
 export const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
 export const TITLE_CACHE_STORAGE_KEY = "notice_reader_title_cache_v1";
+export const PUSH_ENABLED_STORAGE_KEY = "notice_reader_push_enabled_v1";

@@ -10,6 +10,7 @@ import { useAudioPlayer } from "./hooks/useAudioPlayer.js";
 import { useLanguage } from "./hooks/useLanguage.js";
 import { useLargeText } from "./hooks/useLargeText.js";
 import { usePwaInstall } from "./hooks/usePwaInstall.js";
+import { usePushReminders } from "./hooks/usePushReminders.js";
 import { useReplyLetter } from "./hooks/useReplyLetter.js";
 import { useSavedNotices } from "./hooks/useSavedNotices.js";
 import { useVoiceAsk } from "./hooks/useVoiceAsk.js";
@@ -32,6 +33,11 @@ export default function App() {
 
   const cardAudio = useAudioPlayer();
   const saved = useSavedNotices(currentLang, strings);
+  const reminders = usePushReminders({
+    activeNotices: saved.activeNotices,
+    currentLang,
+    strings,
+  });
   const actionCard = useActionCard({
     ensureUiStrings,
     getUiStrings,
@@ -128,6 +134,7 @@ export default function App() {
         currentLang={currentLang}
         strings={strings}
         saved={saved}
+        reminders={reminders}
         onOpenNotice={handleOpenSaved}
       />
 

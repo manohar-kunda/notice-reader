@@ -5,6 +5,7 @@ import {
   LARGE_TEXT_STORAGE_KEY,
   SAVED_NOTICES_STORAGE_KEY,
   TITLE_CACHE_STORAGE_KEY,
+  PUSH_ENABLED_STORAGE_KEY,
 } from "./constants.js";
 import { isValidLanguageCode } from "../i18n/languages.js";
 import { I18N } from "../i18n/strings.js";
@@ -152,6 +153,22 @@ export function isIosHintDismissed() {
 export function dismissIosHint() {
   try {
     localStorage.setItem(IOS_HINT_DISMISSED_KEY, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadPushEnabledPreference() {
+  try {
+    return localStorage.getItem(PUSH_ENABLED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function savePushEnabledPreference(enabled) {
+  try {
+    localStorage.setItem(PUSH_ENABLED_STORAGE_KEY, enabled ? "1" : "0");
   } catch {
     // Ignore storage errors
   }

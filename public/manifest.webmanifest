@@ -1,6 +1,7 @@
 {
   "name": "Notice Reader",
   "short_name": "Notice Reader",
+  "id": "/",
   "description": "Turn notice photos or pasted text into clear, translatable action cards.",
   "start_url": "/",
   "scope": "/",
