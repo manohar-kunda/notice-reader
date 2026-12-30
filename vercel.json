@@ -2,6 +2,12 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/push/config", "destination": "/api/push?action=config" },
+    { "source": "/api/push/subscribe", "destination": "/api/push?action=subscribe" },
+    { "source": "/api/push/sync-dates", "destination": "/api/push?action=sync-dates" },
+    { "source": "/api/push/unsubscribe", "destination": "/api/push?action=unsubscribe" }
+  ],
   "crons": [
     {
       "path": "/api/cron/send-reminders",
