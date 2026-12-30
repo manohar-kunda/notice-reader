@@ -1,11 +1,21 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const pushUtils = require("../api/_push-utils.js");
 const pushHandler = require("../api/push.js");
 const cronHandler = require("../api/cron/send-reminders.js");
+
+function makeTestVapidKeys() {
+  const ecdh = crypto.createECDH("prime256v1");
+  ecdh.generateKeys();
+  return {
+    publicKey: ecdh.getPublicKey().toString("base64url"),
+    privateKey: ecdh.getPrivateKey().toString("base64url"),
+  };
+}
 
 const MAX_VERCEL_HOBBY_FUNCTIONS = 12;
 const SERVERLESS_EXTENSIONS = new Set([".js", ".mjs", ".cjs", ".ts", ".mts", ".cts"]);
@@ -111,8 +121,9 @@ test("api/push.js dispatches all actions, enforces methods, host allowlist, rate
     VAPID_SUBJECT: process.env.VAPID_SUBJECT,
     CRON_SECRET: process.env.CRON_SECRET,
   };
-  process.env.VAPID_PUBLIC_KEY = "pub-test-key";
-  process.env.VAPID_PRIVATE_KEY = "priv-test-key";
+  const testKeys = makeTestVapidKeys();
+  process.env.VAPID_PUBLIC_KEY = testKeys.publicKey;
+  process.env.VAPID_PRIVATE_KEY = testKeys.privateKey;
   process.env.VAPID_SUBJECT = "mailto:test@example.com";
   process.env.CRON_SECRET = "cron-secret-test";
 
@@ -148,7 +159,7 @@ test("api/push.js dispatches all actions, enforces methods, host allowlist, rate
     res = makeRes();
     await pushHandler({ method: "GET", url: "/api/push?action=config", headers: { "x-forwarded-for": "1.1.1.1" } }, res);
     assert.equal(res.statusCode, 200);
-    assert.equal(res.body.publicKey, "pub-test-key");
+    assert.equal(res.body.publicKey, testKeys.publicKey);
 
     const validSub = {
       endpoint: "https://fcm.googleapis.com/fcm/send/device-abc123",
@@ -245,6 +256,143 @@ test("api/push.js dispatches all actions, enforces methods, host allowlist, rate
     pushUtils.setRedisClientForTest(null);
     cronHandler.setWebPushForTest(null);
     for (const [k, v] of Object.entries(savedEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
+test("dynamic import loads ESM-only web-push without require()", async () => {
+  const cronSrc = fs.readFileSync(
+    path.join(__dirname, "..", "api", "cron", "send-reminders.js"),
+    "utf8"
+  );
+  assert.equal(/require\(\s*["']web-push["']\s*\)/.test(cronSrc), false);
+
+  cronHandler.setWebPushForTest(null);
+  const sender = await cronHandler.getPushSenderForTest();
+  assert.equal(typeof sender.setVapidDetails, "function");
+  assert.equal(typeof sender.sendNotification, "function");
+});
+
+test("invalid Upstash and VAPID env vars return clear errors naming the variable, never its value", async () => {
+  const validKeys = makeTestVapidKeys();
+  const saved = {
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
+    VAPID_SUBJECT: process.env.VAPID_SUBJECT,
+    CRON_SECRET: process.env.CRON_SECRET,
+  };
+
+  pushUtils.setRedisClientForTest(null);
+  try {
+    process.env.CRON_SECRET = "cron-secret-test";
+
+    // Invalid UPSTASH_REDIS_REST_URL (cron + push)
+    const badUrl = "not-a-valid-secret-url-12345";
+    process.env.UPSTASH_REDIS_REST_URL = badUrl;
+    process.env.UPSTASH_REDIS_REST_TOKEN = "tok-secret-999";
+    process.env.VAPID_PUBLIC_KEY = validKeys.publicKey;
+    process.env.VAPID_PRIVATE_KEY = validKeys.privateKey;
+    process.env.VAPID_SUBJECT = "mailto:test@example.com";
+
+    let res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "UPSTASH_REDIS_REST_URL");
+    assert.match(res.body.error, /UPSTASH_REDIS_REST_URL/);
+    assert.equal(JSON.stringify(res.body).includes(badUrl), false);
+
+    res = makeRes();
+    await pushHandler({ method: "GET", query: { action: "config" }, headers: {} }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "UPSTASH_REDIS_REST_URL");
+    assert.equal(JSON.stringify(res.body).includes(badUrl), false);
+
+    res = makeRes();
+    await pushHandler({ method: "POST", query: { action: "sync-dates" }, headers: {}, body: {} }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "UPSTASH_REDIS_REST_URL");
+    assert.equal(JSON.stringify(res.body).includes(badUrl), false);
+
+    // Invalid http:// Upstash URL rejected
+    process.env.UPSTASH_REDIS_REST_URL = "http://insecure.upstash.io";
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "UPSTASH_REDIS_REST_URL");
+    assert.equal(JSON.stringify(res.body).includes("insecure.upstash.io"), false);
+
+    // Missing UPSTASH_REDIS_REST_TOKEN
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.upstash.io";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "";
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.body.variable, "UPSTASH_REDIS_REST_TOKEN");
+    assert.match(res.body.error, /UPSTASH_REDIS_REST_TOKEN/);
+
+    // Invalid VAPID_PUBLIC_KEY
+    const badPub = "bad-public-key-secret-value";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "tok-secret-999";
+    process.env.VAPID_PUBLIC_KEY = badPub;
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_PUBLIC_KEY");
+    assert.equal(JSON.stringify(res.body).includes(badPub), false);
+
+    res = makeRes();
+    await pushHandler({ method: "GET", query: { action: "config" }, headers: {} }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_PUBLIC_KEY");
+    assert.equal(JSON.stringify(res.body).includes(badPub), false);
+
+    // Invalid VAPID_PRIVATE_KEY
+    const badPriv = "bad-private-key-secret-value";
+    process.env.VAPID_PUBLIC_KEY = validKeys.publicKey;
+    process.env.VAPID_PRIVATE_KEY = badPriv;
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_PRIVATE_KEY");
+    assert.equal(JSON.stringify(res.body).includes(badPriv), false);
+
+    res = makeRes();
+    await pushHandler({ method: "POST", query: { action: "subscribe" }, headers: {}, body: {} }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_PRIVATE_KEY");
+    assert.equal(JSON.stringify(res.body).includes(badPriv), false);
+
+    // Invalid VAPID_SUBJECT
+    const badSubj = "http://bad-subject-value.example";
+    process.env.VAPID_PRIVATE_KEY = validKeys.privateKey;
+    process.env.VAPID_SUBJECT = badSubj;
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_SUBJECT");
+    assert.equal(JSON.stringify(res.body).includes(badSubj), false);
+
+    // Thrown error from setVapidDetails is caught and never leaks raw message/value
+    process.env.VAPID_SUBJECT = "mailto:test@example.com";
+    cronHandler.setWebPushForTest({
+      setVapidDetails() {
+        throw new Error("Bad subject: SUPER_SECRET_VALUE_XYZ");
+      },
+      async sendNotification() {},
+    });
+    res = makeRes();
+    await cronHandler({ method: "GET", headers: { authorization: "Bearer cron-secret-test" } }, res);
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.variable, "VAPID_SUBJECT");
+    assert.equal(JSON.stringify(res.body).includes("SUPER_SECRET_VALUE_XYZ"), false);
+  } finally {
+    pushUtils.setRedisClientForTest(null);
+    cronHandler.setWebPushForTest(null);
+    for (const [k, v] of Object.entries(saved)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }

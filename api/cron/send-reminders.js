@@ -1,24 +1,41 @@
-const webPush = require("web-push");
 const {
   DEDUPE_TTL_SECONDS,
   DEFAULT_GENERIC_MESSAGE,
   addDaysToIsoDate,
   deleteSubscriptionData,
   getIstDateString,
-  getRedisClient,
+  initRedisClient,
   isAllowedPushEndpoint,
+  validateVapidConfig,
   verifyCronAuth,
 } = require("../_push-utils.js");
 
 let testWebPushOverride = null;
+let webPushModulePromise = null;
 
 function setWebPushForTest(mock) {
   testWebPushOverride = mock;
 }
 
-function getPushSender() {
+// web-push 4.0.0 is ESM-only; load it with dynamic import() so this CommonJS
+// serverless function works across all Vercel Node versions without ERR_REQUIRE_ESM.
+async function getPushSender() {
   if (testWebPushOverride) return testWebPushOverride;
-  return webPush;
+  if (!webPushModulePromise) {
+    webPushModulePromise = import("web-push").then((mod) => ({
+      setVapidDetails: mod.setVapidDetails || mod.default?.setVapidDetails,
+      sendNotification: mod.sendNotification || mod.default?.sendNotification,
+    }));
+  }
+  return webPushModulePromise;
+}
+
+function classifyVapidErrorVariable(err) {
+  const msg = String(err?.message || "").toLowerCase();
+  if (msg.includes("subject")) return "VAPID_SUBJECT";
+  if (msg.includes("public")) return "VAPID_PUBLIC_KEY";
+  if (msg.includes("private")) return "VAPID_PRIVATE_KEY";
+  return "VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT";
 }
 
 async function processDueDate(redis, sender, { dateStr, kind, stats }) {
@@ -99,18 +116,57 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: "Unauthorized." });
   }
 
-  const redis = getRedisClient();
-  const publicKey = process.env.VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT;
+  let redis;
+  let sender;
+  try {
+    const redisCheck = initRedisClient();
+    if (!redisCheck.ok) {
+      return res.status(redisCheck.status || 500).json({
+        error: redisCheck.error,
+        variable: redisCheck.variable,
+      });
+    }
+    redis = redisCheck.redis;
 
-  if (!redis || !publicKey || !privateKey || !subject) {
-    return res.status(500).json({ error: "Server notification configuration is missing." });
-  }
+    const vapidCheck = validateVapidConfig({
+      requirePrivate: true,
+      requireSubject: true,
+    });
+    if (!vapidCheck.ok) {
+      return res.status(vapidCheck.status || 500).json({
+        error: vapidCheck.error,
+        variable: vapidCheck.variable,
+      });
+    }
 
-  const sender = getPushSender();
-  if (typeof sender.setVapidDetails === "function") {
-    sender.setVapidDetails(subject, publicKey, privateKey);
+    try {
+      sender = await getPushSender();
+    } catch {
+      return res.status(500).json({
+        error: "Failed to load push notification library.",
+      });
+    }
+
+    try {
+      if (typeof sender.setVapidDetails === "function") {
+        sender.setVapidDetails(
+          vapidCheck.subject,
+          vapidCheck.publicKey,
+          vapidCheck.privateKey
+        );
+      }
+    } catch (err) {
+      // Never echo err.message since web-push may embed the invalid value inside it.
+      const variable = classifyVapidErrorVariable(err);
+      return res.status(500).json({
+        error: `Invalid ${variable} configuration.`,
+        variable,
+      });
+    }
+  } catch {
+    return res.status(500).json({
+      error: "Invalid notification server configuration.",
+    });
   }
 
   const todayIst = getIstDateString();
@@ -148,3 +204,4 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.setWebPushForTest = setWebPushForTest;
+module.exports.getPushSenderForTest = getPushSender;

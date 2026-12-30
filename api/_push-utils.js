@@ -32,16 +32,159 @@ function setRedisClientForTest(client) {
   testRedisOverride = client;
 }
 
-function getRedisClient() {
+function validateUpstashConfig() {
+  const rawUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const rawToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) {
+    return {
+      ok: false,
+      status: 503,
+      variable: "UPSTASH_REDIS_REST_URL",
+      error: "Missing UPSTASH_REDIS_REST_URL environment variable.",
+    };
+  }
+
+  const url = rawUrl.trim();
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") {
+      return {
+        ok: false,
+        status: 500,
+        variable: "UPSTASH_REDIS_REST_URL",
+        error: "Invalid UPSTASH_REDIS_REST_URL: must be an https:// URL.",
+      };
+    }
+  } catch {
+    return {
+      ok: false,
+      status: 500,
+      variable: "UPSTASH_REDIS_REST_URL",
+      error: "Invalid UPSTASH_REDIS_REST_URL: must be a valid https:// URL.",
+    };
+  }
+
+  if (typeof rawToken !== "string" || !rawToken.trim()) {
+    return {
+      ok: false,
+      status: 503,
+      variable: "UPSTASH_REDIS_REST_TOKEN",
+      error: "Missing UPSTASH_REDIS_REST_TOKEN environment variable.",
+    };
+  }
+
+  return { ok: true, url, token: rawToken.trim() };
+}
+
+function validateVapidKey(rawValue, variableName, expectedByteLength) {
+  if (typeof rawValue !== "string" || !rawValue.trim()) {
+    return {
+      ok: false,
+      status: 503,
+      variable: variableName,
+      error: `Missing ${variableName} environment variable.`,
+    };
+  }
+  const value = rawValue.trim();
+  if (!/^[A-Za-z0-9\-_]+={0,2}$/.test(value)) {
+    return {
+      ok: false,
+      status: 500,
+      variable: variableName,
+      error: `Invalid ${variableName}: must be URL-safe base64.`,
+    };
+  }
+  const decoded = Buffer.from(value, "base64url");
+  if (decoded.length !== expectedByteLength) {
+    return {
+      ok: false,
+      status: 500,
+      variable: variableName,
+      error: `Invalid ${variableName}: expected ${expectedByteLength}-byte key.`,
+    };
+  }
+  return { ok: true, value };
+}
+
+function validateVapidSubject(rawValue) {
+  if (typeof rawValue !== "string" || !rawValue.trim()) {
+    return {
+      ok: false,
+      status: 503,
+      variable: "VAPID_SUBJECT",
+      error: "Missing VAPID_SUBJECT environment variable.",
+    };
+  }
+  const value = rawValue.trim();
+  try {
+    const parsed = new URL(value);
+    const isMailto = parsed.protocol === "mailto:" && Boolean(parsed.pathname);
+    const isHttps = parsed.protocol === "https:" && Boolean(parsed.hostname);
+    if (!isMailto && !isHttps) {
+      return {
+        ok: false,
+        status: 500,
+        variable: "VAPID_SUBJECT",
+        error: "Invalid VAPID_SUBJECT: must be a mailto: address or https:// URL.",
+      };
+    }
+  } catch {
+    return {
+      ok: false,
+      status: 500,
+      variable: "VAPID_SUBJECT",
+      error: "Invalid VAPID_SUBJECT: must be a mailto: address or https:// URL.",
+    };
+  }
+  return { ok: true, value };
+}
+
+function validateVapidConfig({ requirePrivate = false, requireSubject = false } = {}) {
+  const pubCheck = validateVapidKey(process.env.VAPID_PUBLIC_KEY, "VAPID_PUBLIC_KEY", 65);
+  if (!pubCheck.ok) return pubCheck;
+
+  let privateKey = null;
+  if (requirePrivate) {
+    const privCheck = validateVapidKey(process.env.VAPID_PRIVATE_KEY, "VAPID_PRIVATE_KEY", 32);
+    if (!privCheck.ok) return privCheck;
+    privateKey = privCheck.value;
+  }
+
+  let subject = null;
+  if (requireSubject) {
+    const subjCheck = validateVapidSubject(process.env.VAPID_SUBJECT);
+    if (!subjCheck.ok) return subjCheck;
+    subject = subjCheck.value;
+  }
+
+  return { ok: true, publicKey: pubCheck.value, privateKey, subject };
+}
+
+function initRedisClient() {
   if (testRedisOverride) {
-    return testRedisOverride;
+    return { ok: true, redis: testRedisOverride };
   }
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) {
-    return null;
+  const check = validateUpstashConfig();
+  if (!check.ok) {
+    return check;
   }
-  return new Redis({ url, token });
+  try {
+    const redis = new Redis({ url: check.url, token: check.token });
+    return { ok: true, redis };
+  } catch {
+    return {
+      ok: false,
+      status: 500,
+      variable: "UPSTASH_REDIS_REST_URL",
+      error: "Invalid UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN configuration.",
+    };
+  }
+}
+
+function getRedisClient() {
+  const result = initRedisClient();
+  return result.ok ? result.redis : null;
 }
 
 function getRequestBody(req) {
@@ -300,7 +443,10 @@ module.exports = {
   ALLOWED_PUSH_HOST_EXACT,
   ALLOWED_PUSH_HOST_SUFFIXES,
   setRedisClientForTest,
+  initRedisClient,
   getRedisClient,
+  validateUpstashConfig,
+  validateVapidConfig,
   getRequestBody,
   hashEndpoint,
   isAllowedPushEndpoint,

@@ -3,14 +3,15 @@ const {
   SUBSCRIPTION_TTL_SECONDS,
   checkUpstashRateLimit,
   deleteSubscriptionData,
-  getRedisClient,
   getRequestBody,
   hashEndpoint,
+  initRedisClient,
   isAllowedPushEndpoint,
   sanitizeGenericMessage,
   syncSubscriptionDates,
   validateDates,
   validateSubscription,
+  validateVapidConfig,
 } = require("./_push-utils.js");
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
@@ -37,14 +38,33 @@ async function handleConfig(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use GET." });
   }
 
-  const publicKey = process.env.VAPID_PUBLIC_KEY;
-  const redis = getRedisClient();
-  if (!publicKey || !redis) {
-    return res.status(503).json({
-      error: "Deadline reminders are not configured on this server yet.",
+  let vapidCheck;
+  let redisCheck;
+  try {
+    vapidCheck = validateVapidConfig({ requirePrivate: false, requireSubject: false });
+    if (!vapidCheck.ok) {
+      return res.status(vapidCheck.status || 500).json({
+        error: vapidCheck.error,
+        variable: vapidCheck.variable,
+        enabled: false,
+      });
+    }
+    redisCheck = initRedisClient();
+    if (!redisCheck.ok) {
+      return res.status(redisCheck.status || 500).json({
+        error: redisCheck.error,
+        variable: redisCheck.variable,
+        enabled: false,
+      });
+    }
+  } catch {
+    return res.status(500).json({
+      error: "Invalid reminder server configuration.",
       enabled: false,
     });
   }
+
+  const redis = redisCheck.redis;
 
   try {
     const rl = await checkUpstashRateLimit(redis, req, res, {
@@ -59,7 +79,7 @@ async function handleConfig(req, res) {
     }
 
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ publicKey, enabled: true });
+    return res.status(200).json({ publicKey: vapidCheck.publicKey, enabled: true });
   } catch {
     return res.status(500).json({
       error: "Could not load reminder settings. Please try again.",
@@ -73,12 +93,30 @@ async function handleSubscribe(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
-  const redis = getRedisClient();
-  if (!redis || !process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
-    return res.status(503).json({
-      error: "Deadline reminders are not configured on this server yet.",
+  let vapidCheck;
+  let redisCheck;
+  try {
+    vapidCheck = validateVapidConfig({ requirePrivate: true, requireSubject: false });
+    if (!vapidCheck.ok) {
+      return res.status(vapidCheck.status || 500).json({
+        error: vapidCheck.error,
+        variable: vapidCheck.variable,
+      });
+    }
+    redisCheck = initRedisClient();
+    if (!redisCheck.ok) {
+      return res.status(redisCheck.status || 500).json({
+        error: redisCheck.error,
+        variable: redisCheck.variable,
+      });
+    }
+  } catch {
+    return res.status(500).json({
+      error: "Invalid reminder server configuration.",
     });
   }
+
+  const redis = redisCheck.redis;
 
   try {
     const rl = await checkUpstashRateLimit(redis, req, res, {
@@ -150,12 +188,22 @@ async function handleSyncDates(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
-  const redis = getRedisClient();
-  if (!redis) {
-    return res.status(503).json({
-      error: "Deadline reminders are not configured on this server yet.",
+  let redisCheck;
+  try {
+    redisCheck = initRedisClient();
+    if (!redisCheck.ok) {
+      return res.status(redisCheck.status || 500).json({
+        error: redisCheck.error,
+        variable: redisCheck.variable,
+      });
+    }
+  } catch {
+    return res.status(500).json({
+      error: "Invalid UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN configuration.",
     });
   }
+
+  const redis = redisCheck.redis;
 
   try {
     const rl = await checkUpstashRateLimit(redis, req, res, {
@@ -241,12 +289,22 @@ async function handleUnsubscribe(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use DELETE or POST." });
   }
 
-  const redis = getRedisClient();
-  if (!redis) {
-    return res.status(503).json({
-      error: "Deadline reminders are not configured on this server yet.",
+  let redisCheck;
+  try {
+    redisCheck = initRedisClient();
+    if (!redisCheck.ok) {
+      return res.status(redisCheck.status || 500).json({
+        error: redisCheck.error,
+        variable: redisCheck.variable,
+      });
+    }
+  } catch {
+    return res.status(500).json({
+      error: "Invalid UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN configuration.",
     });
   }
+
+  const redis = redisCheck.redis;
 
   try {
     const rl = await checkUpstashRateLimit(redis, req, res, {
