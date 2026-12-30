@@ -379,6 +379,30 @@
       background: #0f172a08;
     }
 
+    .preview-pdf {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .preview-pdf[hidden] {
+      display: none;
+    }
+
+    .preview-pdf-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
     .preview-meta {
       margin: 6px 0 0;
       font-size: 0.8rem;
@@ -1113,7 +1137,7 @@
 
     <div class="tabs" role="tablist" aria-label="Input mode">
       <button id="tab-photo" class="tab-btn active" type="button" role="tab" aria-selected="true"
-        aria-controls="panel-photo" dir="auto">Upload photo</button>
+        aria-controls="panel-photo" dir="auto">Photo / PDF</button>
       <button id="tab-text" class="tab-btn" type="button" role="tab" aria-selected="false"
         aria-controls="panel-text" dir="auto">Paste text</button>
       <button id="tab-saved" class="tab-btn" type="button" role="tab" aria-selected="false"
@@ -1123,19 +1147,23 @@
     <section id="panel-photo" class="panel" role="tabpanel" aria-labelledby="tab-photo">
       <form id="extract-form" novalidate>
         <div class="field">
-          <label id="lbl-notice-photo" for="notice-photo" dir="auto">Notice photo (JPG or PNG)</label>
-          <input id="notice-photo" class="file-input-hidden" type="file" accept="image/jpeg,image/png" />
+          <label id="lbl-notice-photo" for="notice-photo" dir="auto">Notice photo or PDF (JPG, PNG, or PDF)</label>
+          <input id="notice-photo" class="file-input-hidden" type="file" accept="image/jpeg,image/png,application/pdf" />
           <input id="notice-camera" class="file-input-hidden" type="file" accept="image/jpeg,image/png"
             capture="environment" />
 
           <div class="upload-actions">
-            <button id="choose-photo-btn" class="secondary-btn" type="button" dir="auto">Choose JPG / PNG</button>
+            <button id="choose-photo-btn" class="secondary-btn" type="button" dir="auto">Choose JPG / PNG / PDF</button>
             <button id="take-photo-btn" class="secondary-btn" type="button" dir="auto">Take photo</button>
           </div>
-          <p id="photo-hint" class="hint" dir="auto">Images are compressed in your browser to under 3 MB before upload.</p>
+          <p id="photo-hint" class="hint" dir="auto">PDFs up to 3 MB and 500 pages. Images are compressed in your browser to under 3 MB before upload.</p>
 
           <div id="preview-box" class="preview-box" hidden>
             <img id="preview-img" alt="Selected notice preview" />
+            <div id="preview-pdf" class="preview-pdf" hidden>
+              <span class="preview-pdf-icon" aria-hidden="true">📄</span>
+              <span id="preview-pdf-name" dir="auto"></span>
+            </div>
             <p id="preview-meta" class="preview-meta" dir="auto"></p>
           </div>
         </div>
@@ -1292,6 +1320,7 @@
   <script>
     const MAX_COMPRESSED_BYTES = 2.8 * 1024 * 1024;
     const HARD_LIMIT_BYTES = 3 * 1024 * 1024;
+    const MAX_PDF_PAGES = 500;
     const POLL_INTERVAL_MS = 2000;
     const MAX_POLL_ATTEMPTS = 60;
     const TRANSLATE_CHUNK_LIMIT = 480; // Safely under /api/translate's 500-char limit
@@ -1301,7 +1330,7 @@
     const SPEAK_MAX_LENGTH = 2500;
     const TEXT_MAX_LENGTH = 4000;
     const LANG_STORAGE_KEY = "notice_reader_lang";
-    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v6";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v7";
     const IOS_HINT_DISMISSED_KEY = "notice_reader_ios_hint_dismissed";
     const LARGE_TEXT_STORAGE_KEY = "notice_reader_large_text";
     const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
@@ -1358,12 +1387,12 @@
         iosInstallHint: "To install on iPhone: tap Share, then \"Add to Home Screen\".",
         largeText: "Large text",
         subtitle: "Upload a notice photo or paste text to get a clear action card in English or any of the 22 scheduled Indian languages.",
-        tabPhoto: "Upload photo",
+        tabPhoto: "Photo / PDF",
         tabText: "Paste text",
-        lblNoticePhoto: "Notice photo (JPG or PNG)",
-        choosePhoto: "Choose JPG / PNG",
+        lblNoticePhoto: "Notice photo or PDF (JPG, PNG, or PDF)",
+        choosePhoto: "Choose JPG / PNG / PDF",
         takePhoto: "Take photo",
-        photoHint: "Images are compressed in your browser to under 3 MB before upload.",
+        photoHint: "PDFs up to 3 MB and 500 pages. Images are compressed in your browser to under 3 MB before upload.",
         lblDocLanguage: "Document language",
         autoIndic: "Auto / Indic",
         lblShowCardIn: "Show card in",
@@ -1374,10 +1403,15 @@
         cardLanguageLabel: "Action card language",
         retryTranslation: "Retry translation",
         audioUnavailable: "Audio not available for this language",
-        preparingImage: "Preparing image...",
-        chooseJpgPngError: "Please choose a JPG or PNG image.",
-        uploadPhotoFirstError: "Please upload a JPG or PNG photo first.",
-        uploadingReading: "Uploading photo and reading notice...",
+        preparingImage: "Preparing file...",
+        chooseJpgPngError: "Please choose a JPG, PNG, or PDF file.",
+        uploadPhotoFirstError: "Please upload a JPG, PNG, or PDF file first.",
+        uploadingReading: "Uploading file and reading notice...",
+        pdfTooLargeError: "PDF is too large (max 3 MB). Please upload a smaller PDF.",
+        pdfTooManyPagesError: "PDF exceeds the 500-page limit. Please split the PDF and upload a smaller file.",
+        invalidPdfError: "Could not read this file as a valid PDF. Please check the file and try again.",
+        pageLabel: "page",
+        pagesLabel: "pages",
         readingNotice: "Reading notice...",
         partialResults: "Notice read with partial results.",
         readingTimeout: "Reading the notice is taking longer than expected. Please try again.",
@@ -1437,12 +1471,12 @@
         iosInstallHint: "iPhone पर इंस्टॉल करने के लिए Share दबाएं, फिर \"Add to Home Screen\" चुनें।",
         largeText: "बड़ा टेक्स्ट",
         subtitle: "नोटिस की फोटो अपलोड करें या टेक्स्ट पेस्ट करें और अंग्रेज़ी या किसी भी 22 अनुसूचित भारतीय भाषाओं में स्पष्ट एक्शन कार्ड पाएं।",
-        tabPhoto: "फोटो अपलोड करें",
+        tabPhoto: "फोटो / PDF",
         tabText: "टेक्स्ट पेस्ट करें",
-        lblNoticePhoto: "नोटिस फोटो (JPG या PNG)",
-        choosePhoto: "JPG / PNG चुनें",
+        lblNoticePhoto: "नोटिस फोटो या PDF (JPG, PNG, या PDF)",
+        choosePhoto: "JPG / PNG / PDF चुनें",
         takePhoto: "फोटो लें",
-        photoHint: "अपलोड से पहले छवियों को आपके ब्राउज़र में 3 MB से कम किया जाता है।",
+        photoHint: "PDF अधिकतम 3 MB और 500 पृष्ठ तक। अपलोड से पहले छवियों को आपके ब्राउज़र में 3 MB से कम किया जाता है।",
         lblDocLanguage: "दस्तावेज़ की भाषा",
         autoIndic: "ऑटो / भारतीय भाषा",
         lblShowCardIn: "कार्ड इस भाषा में दिखाएं",
@@ -1453,10 +1487,15 @@
         cardLanguageLabel: "एक्शन कार्ड की भाषा",
         retryTranslation: "अनुवाद फिर से करें",
         audioUnavailable: "इस भाषा के लिए ऑडियो उपलब्ध नहीं है",
-        preparingImage: "छवि तैयार की जा रही है...",
-        chooseJpgPngError: "कृपया JPG या PNG छवि चुनें।",
-        uploadPhotoFirstError: "कृपया पहले JPG या PNG फोटो अपलोड करें।",
-        uploadingReading: "फोटो अपलोड हो रही है और नोटिस पढ़ा जा रहा है...",
+        preparingImage: "फ़ाइल तैयार की जा रही है...",
+        chooseJpgPngError: "कृपया JPG, PNG या PDF फ़ाइल चुनें।",
+        uploadPhotoFirstError: "कृपया पहले JPG, PNG या PDF फ़ाइल अपलोड करें।",
+        uploadingReading: "फ़ाइल अपलोड हो रही है और नोटिस पढ़ा जा रहा है...",
+        pdfTooLargeError: "PDF बहुत बड़ी है (अधिकतम 3 MB)। कृपया छोटी PDF अपलोड करें।",
+        pdfTooManyPagesError: "PDF 500 पृष्ठों की सीमा से अधिक है। कृपया PDF को विभाजित करके अपलोड करें।",
+        invalidPdfError: "इस फ़ाइल को मान्य PDF के रूप में पढ़ा नहीं जा सका। कृपया फ़ाइल जांचें और फिर से प्रयास करें।",
+        pageLabel: "पृष्ठ",
+        pagesLabel: "पृष्ठ",
         readingNotice: "नोटिस पढ़ा जा रहा है...",
         partialResults: "नोटिस आंशिक परिणामों के साथ पढ़ा गया।",
         readingTimeout: "नोटिस पढ़ने में अपेक्षा से अधिक समय लग रहा है। कृपया फिर से प्रयास करें।",
@@ -1516,12 +1555,12 @@
         iosInstallHint: "iPhoneలో ఇన్‌స్టాల్ చేయడానికి Share నొక్కి, \"Add to Home Screen\" ఎంచుకోండి.",
         largeText: "పెద్ద అక్షరాలు",
         subtitle: "నోటీసు ఫోటో అప్‌లోడ్ చేయండి లేదా టెక్స్ట్ పేస్ట్ చేయండి మరియు ఇంగ్లీష్ లేదా 22 భారతీయ భాషలలో స్పష్టమైన యాక్షన్ కార్డు పొందండి.",
-        tabPhoto: "ఫోటో అప్‌లోడ్",
+        tabPhoto: "ఫోటో / PDF",
         tabText: "టెక్స్ట్ పేస్ట్",
-        lblNoticePhoto: "నోటీసు ఫోటో (JPG లేదా PNG)",
-        choosePhoto: "JPG / PNG ఎంచుకోండి",
+        lblNoticePhoto: "నోటీసు ఫోటో లేదా PDF (JPG, PNG, లేదా PDF)",
+        choosePhoto: "JPG / PNG / PDF ఎంచుకోండి",
         takePhoto: "ఫోటో తీయండి",
-        photoHint: "అప్‌లోడ్ చేయడానికి ముందు ఫోటోలు మీ బ్రౌజర్‌లో 3 MB కంటే తక్కువకు కుదించబడతాయి.",
+        photoHint: "PDF గరిష్టంగా 3 MB మరియు 500 పేజీల వరకు. అప్‌లోడ్ చేయడానికి ముందు ఫోటోలు మీ బ్రౌజర్‌లో 3 MB కంటే తక్కువకు కుదించబడతాయి.",
         lblDocLanguage: "డాక్యుమెంట్ భాష",
         autoIndic: "ఆటో / భారతీయ భాషలు",
         lblShowCardIn: "కార్డు చూపించాల్సిన భాష",
@@ -1532,10 +1571,15 @@
         cardLanguageLabel: "యాక్షన్ కార్డు భాష",
         retryTranslation: "అనువాదం మళ్లీ ప్రయత్నించండి",
         audioUnavailable: "ఈ భాషకు ఆడియో అందుబాటులో లేదు",
-        preparingImage: "చిత్రం సిద్ధమవుతోంది...",
-        chooseJpgPngError: "దయచేసి JPG లేదా PNG చిత్రాన్ని ఎంచుకోండి.",
-        uploadPhotoFirstError: "దయచేసి ముందుగా JPG లేదా PNG ఫోటోను అప్‌లోడ్ చేయండి.",
-        uploadingReading: "ఫోటో అప్‌లోడ్ చేసి నోటీసును చదువుతున్నాము...",
+        preparingImage: "ఫైల్ సిద్ధమవుతోంది...",
+        chooseJpgPngError: "దయచేసి JPG, PNG లేదా PDF ఫైల్‌ను ఎంచుకోండి.",
+        uploadPhotoFirstError: "దయచేసి ముందుగా JPG, PNG లేదా PDF ఫైల్‌ను అప్‌లోడ్ చేయండి.",
+        uploadingReading: "ఫైల్ అప్‌లోడ్ చేసి నోటీసును చదువుతున్నాము...",
+        pdfTooLargeError: "PDF చాలా పెద్దది (గరిష్టంగా 3 MB). దయచేసి చిన్న PDFని అప్‌లోడ్ చేయండి.",
+        pdfTooManyPagesError: "PDF 500 పేజీల పరిమితిని మించింది. దయచేసి PDFని విభజించి చిన్న ఫైల్‌ను అప్‌లోడ్ చేయండి.",
+        invalidPdfError: "ఈ ఫైల్‌ను చెల్లుబాటు అయ్యే PDFగా చదవలేకపోయాము. దయచేసి ఫైల్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+        pageLabel: "పేజీ",
+        pagesLabel: "పేజీలు",
         readingNotice: "నోటీసును చదువుతున్నాము...",
         partialResults: "నోటీసు పాక్షిక ఫలితాలతో చదవబడింది.",
         readingTimeout: "నోటీసు చదవడానికి ఎక్కువ సమయం పడుతోంది. దయచేసి మళ్లీ ప్రయత్నించండి.",
@@ -1603,6 +1647,8 @@
     const takePhotoBtn = document.getElementById("take-photo-btn");
     const previewBox = document.getElementById("preview-box");
     const previewImg = document.getElementById("preview-img");
+    const previewPdf = document.getElementById("preview-pdf");
+    const previewPdfName = document.getElementById("preview-pdf-name");
     const previewMeta = document.getElementById("preview-meta");
     const extractLanguage = document.getElementById("extract-language");
     const photoTargetLang = document.getElementById("photo-target-lang");
@@ -1743,6 +1789,11 @@
       "chooseJpgPngError",
       "uploadPhotoFirstError",
       "uploadingReading",
+      "pdfTooLargeError",
+      "pdfTooManyPagesError",
+      "invalidPdfError",
+      "pageLabel",
+      "pagesLabel",
       "readingNotice",
       "partialResults",
       "readingTimeout",
@@ -3467,18 +3518,78 @@
       }
     });
 
-    // Photo upload + Document AI Extract
+    // File upload (JPG, PNG, or PDF) + Document AI Extract
+    function isPdfFile(file) {
+      if (!file) return false;
+      if (file.type === "application/pdf") return true;
+      return /\.pdf$/i.test(file.name || "");
+    }
+
     function isSupportedImageFile(file) {
       if (!file) return false;
       if (file.type === "image/jpeg" || file.type === "image/png") return true;
       return /\.(jpe?g|png)$/i.test(file.name || "");
     }
 
+    function isSupportedUploadFile(file) {
+      return isSupportedImageFile(file) || isPdfFile(file);
+    }
+
     function getNormalizedMimeType(file) {
+      if (isPdfFile(file)) {
+        return "application/pdf";
+      }
       if (file.type === "image/png" || /\.png$/i.test(file.name || "")) {
         return "image/png";
       }
       return "image/jpeg";
+    }
+
+    function arrayBufferToLatin1(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const chunks = [];
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize)));
+      }
+      return chunks.join("");
+    }
+
+    function hasPdfMagicBytes(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length < 5) return false;
+      const headLen = Math.min(bytes.length, 1024);
+      const head = String.fromCharCode.apply(null, bytes.subarray(0, headLen));
+      return head.includes("%PDF-");
+    }
+
+    function estimatePdfPageCount(buffer) {
+      const text = arrayBufferToLatin1(buffer);
+      let maxPagesTreeCount = 0;
+      let match;
+
+      const pagesTreeRegex = /\/Type\s*\/Pages\b[\s\S]{0,300}?\/Count\s+(\d+)\b/g;
+      while ((match = pagesTreeRegex.exec(text)) !== null) {
+        const count = Number(match[1]);
+        if (Number.isInteger(count) && count > maxPagesTreeCount) {
+          maxPagesTreeCount = count;
+        }
+      }
+
+      const countBeforePagesRegex = /\/Count\s+(\d+)\b[\s\S]{0,300}?\/Type\s*\/Pages\b/g;
+      while ((match = countBeforePagesRegex.exec(text)) !== null) {
+        const count = Number(match[1]);
+        if (Number.isInteger(count) && count > maxPagesTreeCount) {
+          maxPagesTreeCount = count;
+        }
+      }
+
+      const pageLeafMatches = text.match(/\/Type\s*\/Page(?!s)\b/g);
+      const leafCount = pageLeafMatches ? pageLeafMatches.length : 0;
+
+      if (maxPagesTreeCount > 0) return maxPagesTreeCount;
+      if (leafCount > 0) return leafCount;
+      return null;
     }
 
     function loadImageElement(file) {
@@ -3577,8 +3688,10 @@
       const strings = getUiStrings(currentLang);
       const fallback = I18N["en-IN"];
 
-      if (!isSupportedImageFile(file)) {
+      if (!isSupportedUploadFile(file)) {
         previewBox.hidden = true;
+        previewImg.hidden = true;
+        previewPdf.hidden = true;
         setBanner(extractStatusEl, strings.chooseJpgPngError || fallback.chooseJpgPngError, "error");
         return;
       }
@@ -3586,15 +3699,66 @@
       setBanner(extractStatusEl, strings.preparingImage || fallback.preparingImage, "loading");
 
       try {
+        if (isPdfFile(file)) {
+          if (file.size > HARD_LIMIT_BYTES) {
+            const msg = `${strings.pdfTooLargeError || fallback.pdfTooLargeError} (${formatBytes(file.size)})`;
+            throw new Error(msg);
+          }
+
+          const buffer = await file.arrayBuffer();
+          if (!hasPdfMagicBytes(buffer)) {
+            throw new Error(strings.invalidPdfError || fallback.invalidPdfError);
+          }
+
+          const pageCount = estimatePdfPageCount(buffer);
+          if (pageCount !== null && pageCount > MAX_PDF_PAGES) {
+            const pagesText = `${pageCount} ${strings.pagesLabel || fallback.pagesLabel}`;
+            const msg = `${strings.pdfTooManyPagesError || fallback.pdfTooManyPagesError} (${pagesText})`;
+            throw new Error(msg);
+          }
+
+          const base64 = await blobToBase64(file);
+          preparedImage = {
+            base64,
+            mimeType: "application/pdf",
+            size: file.size,
+            pageCount,
+          };
+
+          previewImg.hidden = true;
+          previewImg.removeAttribute("src");
+          previewPdfName.textContent = file.name || "notice.pdf";
+          previewPdf.hidden = false;
+          previewBox.hidden = false;
+
+          const metaParts = [
+            `${strings.previewReady || fallback.previewReady}: ${formatBytes(file.size)} (PDF)`,
+          ];
+          if (pageCount !== null) {
+            const unit =
+              pageCount === 1
+                ? (strings.pageLabel || fallback.pageLabel)
+                : (strings.pagesLabel || fallback.pagesLabel);
+            metaParts.push(`${pageCount} ${unit}`);
+          }
+          previewMeta.textContent = metaParts.join(" · ");
+
+          extractBtn.disabled = false;
+          setBanner(extractStatusEl, "", "");
+          return;
+        }
+
         const { blob, mimeType, wasCompressed } = await compressImageUnderLimit(file);
-        if (blob.size >= HARD_LIMIT_BYTES) {
-          throw new Error("Compressed image must be under 3 MB.");
+        if (blob.size > HARD_LIMIT_BYTES) {
+          throw new Error("Compressed image must be 3 MB or smaller.");
         }
 
         const base64 = await blobToBase64(blob);
         preparedImage = { base64, mimeType, size: blob.size };
 
         currentPreviewUrl = URL.createObjectURL(blob);
+        previewPdf.hidden = true;
+        previewImg.hidden = false;
         previewImg.src = currentPreviewUrl;
         previewBox.hidden = false;
         previewMeta.textContent = wasCompressed
@@ -3605,6 +3769,8 @@
         setBanner(extractStatusEl, "", "");
       } catch (error) {
         previewBox.hidden = true;
+        previewImg.hidden = true;
+        previewPdf.hidden = true;
         setBanner(extractStatusEl, error.message || strings.somethingWentWrong || fallback.somethingWentWrong, "error");
       }
     }
@@ -3665,7 +3831,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            image_base64: preparedImage.base64,
+            file_base64: preparedImage.base64,
             mime_type: preparedImage.mimeType,
             language: extractLanguage.value,
           }),

@@ -1,10 +1,19 @@
 const { ALL_LANGUAGE_CODES } = require("../public/languages.js");
+const { checkRateLimit } = require("./_rate-limit.js");
+const {
+  MAX_PDF_PAGES,
+  matchesMimeSignature,
+  countPdfPages,
+} = require("./_pdf-utils.js");
 
 const EXTRACT_URL = "https://api.sarvam.ai/doc-ai/v1/job/extract";
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_FILE_BYTES = 3 * 1024 * 1024; // 3 MB
+const RATE_LIMIT_MAX_REQUESTS = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const ALLOWED_MIME_TYPES = {
   "image/jpeg": "notice.jpg",
   "image/png": "notice.png",
+  "application/pdf": "notice.pdf",
 };
 const ALLOWED_LANGUAGES = ["indic", ...ALL_LANGUAGE_CODES];
 
@@ -77,6 +86,17 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
+  const rateLimit = checkRateLimit(req, res, {
+    keyPrefix: "extract-start",
+    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+  });
+  if (!rateLimit.allowed) {
+    return res.status(429).json({
+      error: "Too many upload requests. Please wait a minute and try again.",
+    });
+  }
+
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     return res.status(500).json({ error: "Server configuration is missing." });
@@ -90,13 +110,18 @@ module.exports = async function handler(req, res) {
   const mimeType = typeof body.mime_type === "string" ? body.mime_type.trim() : "";
   if (!Object.hasOwn(ALLOWED_MIME_TYPES, mimeType)) {
     return res.status(400).json({
-      error: "Unsupported image type. Please upload a JPG or PNG image.",
+      error: "Unsupported file type. Please upload a JPG, PNG, or PDF file.",
     });
   }
 
-  const rawBase64 = typeof body.image_base64 === "string" ? body.image_base64.trim() : "";
+  const rawBase64 =
+    typeof body.file_base64 === "string"
+      ? body.file_base64.trim()
+      : typeof body.image_base64 === "string"
+        ? body.image_base64.trim()
+        : "";
   if (!rawBase64) {
-    return res.status(400).json({ error: "Please upload a photo of the notice." });
+    return res.status(400).json({ error: "Please upload a JPG, PNG, or PDF file." });
   }
 
   // Strip optional data URL prefix if sent.
@@ -104,15 +129,36 @@ module.exports = async function handler(req, res) {
     ? rawBase64.slice(rawBase64.indexOf(",") + 1)
     : rawBase64;
 
-  const imageBuffer = Buffer.from(base64Data, "base64");
-  if (!imageBuffer.length) {
-    return res.status(400).json({ error: "Uploaded image data is empty or invalid." });
+  const fileBuffer = Buffer.from(base64Data, "base64");
+  if (!fileBuffer.length) {
+    return res.status(400).json({ error: "Uploaded file data is empty or invalid." });
   }
 
-  if (imageBuffer.length >= MAX_IMAGE_BYTES) {
+  if (fileBuffer.length > MAX_FILE_BYTES) {
     return res.status(413).json({
-      error: "Compressed image must be under 3 MB.",
+      error:
+        mimeType === "application/pdf"
+          ? "PDF must be 3 MB or smaller. Please upload a smaller PDF."
+          : "Compressed image must be 3 MB or smaller.",
     });
+  }
+
+  if (!matchesMimeSignature(fileBuffer, mimeType)) {
+    return res.status(400).json({
+      error:
+        mimeType === "application/pdf"
+          ? "Uploaded file is not a valid PDF."
+          : "Uploaded file does not match the selected image type.",
+    });
+  }
+
+  if (mimeType === "application/pdf") {
+    const pageCount = countPdfPages(fileBuffer);
+    if (pageCount !== null && pageCount > MAX_PDF_PAGES) {
+      return res.status(400).json({
+        error: `PDF exceeds the ${MAX_PDF_PAGES}-page limit (found ${pageCount} pages). Please split the PDF and try again.`,
+      });
+    }
   }
 
   const language =
@@ -122,7 +168,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const formData = new FormData();
-    const blob = new Blob([imageBuffer], { type: mimeType });
+    const blob = new Blob([fileBuffer], { type: mimeType });
     formData.append("file", blob, ALLOWED_MIME_TYPES[mimeType]);
     formData.append("schema", JSON.stringify(ACTION_CARD_SCHEMA));
     formData.append("instructions", ACTION_CARD_INSTRUCTIONS);
