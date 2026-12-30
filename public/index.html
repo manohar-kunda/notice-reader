@@ -1238,6 +1238,216 @@
       display: none;
     }
 
+    /* Write a request letter */
+    .reply-section {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .reply-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .reply-toggle-btn:hover:not(:disabled),
+    .reply-toggle-btn:active:not(:disabled) {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .reply-panel {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-panel[hidden] {
+      display: none;
+    }
+
+    .reply-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .reply-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .reply-choice-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .reply-choice-btn:hover:not(:disabled),
+    .reply-choice-btn:active:not(:disabled) {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .reply-choice-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .reply-choice-btn.is-active:hover:not(:disabled),
+    .reply-choice-btn.is-active:active:not(:disabled) {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .reply-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-field label {
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .reply-field input,
+    .reply-field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .reply-field textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .reply-field input:focus,
+    .reply-field textarea:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .reply-field[hidden] {
+      display: none;
+    }
+
+    .reply-output {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reply-output[hidden] {
+      display: none;
+    }
+
+    .reply-letter-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-letter-box[hidden] {
+      display: none;
+    }
+
+    .reply-letter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reply-letter-title {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    .reply-copy-btn {
+      width: auto;
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .reply-copy-btn:hover:not(:disabled),
+    .reply-copy-btn:active:not(:disabled) {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .reply-letter-textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--surface);
+      resize: vertical;
+    }
+
+    .reply-draft-warning {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--amber-text);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
     @media (max-width: 440px) {
       .ask-controls {
         flex-wrap: wrap;
@@ -1249,6 +1459,10 @@
 
       .ask-input {
         width: 100%;
+      }
+
+      .reply-choices {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1471,7 +1685,7 @@
           <form id="ask-form" class="ask-form" novalidate>
             <div class="ask-controls">
               <button id="ask-mic-btn" class="ask-mic-btn" type="button" aria-pressed="false" aria-label="Record question">
-                <span id="ask-mic-icon" aria-hidden="true">🎤</span>
+                <span id="ask-mic-icon" aria-hidden="true">ðŸŽ¤</span>
                 <span id="ask-mic-label" dir="auto">Speak</span>
                 <span id="ask-timer" class="ask-timer" hidden>0:00 / 0:25</span>
               </button>
@@ -1487,12 +1701,84 @@
             <p id="ask-question-text" class="ask-question-text" dir="auto"></p>
             <p id="ask-answer-text" class="ask-answer-text" dir="auto"></p>
             <button id="ask-play-btn" class="ask-play-btn" type="button" hidden>
-              <span id="ask-play-icon" aria-hidden="true">🔊</span>
+              <span id="ask-play-icon" aria-hidden="true">ðŸ”Š</span>
               <span id="ask-play-label" dir="auto">Play answer</span>
             </button>
             <p id="ask-audio-unavailable" class="ask-audio-unavailable" dir="auto" hidden>Audio not available for this language</p>
             <div id="ask-audio-wrap" class="audio-wrap" hidden>
               <audio id="ask-audio-player" controls></audio>
+            </div>
+          </div>
+        </div>
+
+        <div id="reply-section" class="reply-section">
+          <button id="reply-toggle-btn" class="reply-toggle-btn" type="button" aria-expanded="false"
+            aria-controls="reply-panel">
+            <span aria-hidden="true">âœ‰</span>
+            <span id="reply-toggle-label" dir="auto">Write a request</span>
+          </button>
+
+          <div id="reply-panel" class="reply-panel" hidden>
+            <p id="reply-note" class="reply-note" dir="auto">Uses only facts from the notice or what you type. Unknown details are left as blanks. Nothing is sent automatically.</p>
+
+            <div class="reply-choices" role="radiogroup" aria-labelledby="reply-toggle-label">
+              <button id="reply-choice-more-time" class="reply-choice-btn is-active" type="button"
+                role="radio" aria-checked="true" data-type="more_time" dir="auto">More time</button>
+              <button id="reply-choice-wrong-amount" class="reply-choice-btn" type="button"
+                role="radio" aria-checked="false" data-type="wrong_amount" dir="auto">Wrong amount</button>
+              <button id="reply-choice-ask-details" class="reply-choice-btn" type="button"
+                role="radio" aria-checked="false" data-type="ask_details" dir="auto">Ask for details</button>
+            </div>
+
+            <form id="reply-form" class="reply-fields" novalidate>
+              <div class="reply-field">
+                <label id="lbl-reply-name" for="reply-name" dir="auto">Your name (optional)</label>
+                <input id="reply-name" type="text" maxlength="120" dir="auto" placeholder="Leave blank for [Your Name]" />
+              </div>
+              <div class="reply-field">
+                <label id="lbl-reply-ref" for="reply-ref" dir="auto">Account / reference number (optional)</label>
+                <input id="reply-ref" type="text" maxlength="100" dir="auto" placeholder="Leave blank for [Account / Reference Number]" />
+              </div>
+              <div class="reply-field">
+                <label id="lbl-reply-phone" for="reply-phone" dir="auto">Phone number (optional)</label>
+                <input id="reply-phone" type="tel" maxlength="40" dir="auto" placeholder="Leave blank for [Phone Number]" />
+              </div>
+              <div id="reply-field-date" class="reply-field">
+                <label id="lbl-reply-date" for="reply-date" dir="auto">Requested new date (optional)</label>
+                <input id="reply-date" type="text" maxlength="60" dir="auto" placeholder="Leave blank for [Requested New Date]" />
+              </div>
+              <div id="reply-field-amount" class="reply-field" hidden>
+                <label id="lbl-reply-amount" for="reply-amount" dir="auto">Correct amount (optional)</label>
+                <input id="reply-amount" type="text" maxlength="60" dir="auto" placeholder="Leave blank for [Correct Amount]" />
+              </div>
+              <div class="reply-field">
+                <label id="lbl-reply-note-input" for="reply-note-input" dir="auto">Reason or extra details (optional)</label>
+                <textarea id="reply-note-input" maxlength="500" dir="auto"
+                  placeholder="Add only facts you want included..."></textarea>
+              </div>
+              <button id="reply-generate-btn" type="submit" dir="auto">Generate letter</button>
+            </form>
+
+            <div id="reply-status" class="status-banner card-status" role="status" aria-live="polite" hidden></div>
+
+            <div id="reply-output" class="reply-output" hidden>
+              <p id="reply-draft-warning" class="reply-draft-warning" dir="auto">Draft only â€” edit any blanks and send it yourself. Nothing is sent automatically.</p>
+
+              <div id="reply-local-box" class="reply-letter-box" hidden>
+                <div class="reply-letter-header">
+                  <p id="reply-local-title" class="reply-letter-title" dir="auto">Letter in your language</p>
+                  <button id="reply-copy-local-btn" class="reply-copy-btn" type="button" dir="auto">Copy</button>
+                </div>
+                <textarea id="reply-letter-local" class="reply-letter-textarea" dir="auto"></textarea>
+              </div>
+
+              <div id="reply-en-box" class="reply-letter-box">
+                <div class="reply-letter-header">
+                  <p id="reply-en-title" class="reply-letter-title" dir="auto">English copy</p>
+                  <button id="reply-copy-en-btn" class="reply-copy-btn" type="button" dir="auto">Copy</button>
+                </div>
+                <textarea id="reply-letter-en" class="reply-letter-textarea" dir="ltr"></textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -1553,7 +1839,7 @@
     const ASK_MAX_RECORD_SECONDS = 25;
     const ASK_MAX_AUDIO_BYTES = 2.5 * 1024 * 1024;
     const LANG_STORAGE_KEY = "notice_reader_lang";
-    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v7";
+    const UI_CACHE_STORAGE_KEY = "notice_reader_ui_cache_v8";
     const IOS_HINT_DISMISSED_KEY = "notice_reader_ios_hint_dismissed";
     const LARGE_TEXT_STORAGE_KEY = "notice_reader_large_text";
     const SAVED_NOTICES_STORAGE_KEY = "notice_reader_saved_v1";
@@ -1670,6 +1956,33 @@
         askTranscribeFailed: "Could not transcribe your question. Please try again or type it.",
         askAnswerFailed: "Could not answer this question. Please try again.",
         askRecordLabel: "Record question",
+        writeRequest: "Write a request",
+        replyNote: "Uses only facts from the notice or what you type. Unknown details are left as blanks. Nothing is sent automatically.",
+        replyMoreTime: "More time",
+        replyWrongAmount: "Wrong amount",
+        replyAskDetails: "Ask for details",
+        replyNameLabel: "Your name (optional)",
+        replyNamePlaceholder: "Leave blank for [Your Name]",
+        replyRefLabel: "Account / reference number (optional)",
+        replyRefPlaceholder: "Leave blank for [Account / Reference Number]",
+        replyPhoneLabel: "Phone number (optional)",
+        replyPhonePlaceholder: "Leave blank for [Phone Number]",
+        replyDateLabel: "Requested new date (optional)",
+        replyDatePlaceholder: "Leave blank for [Requested New Date]",
+        replyAmountLabel: "Correct amount (optional)",
+        replyAmountPlaceholder: "Leave blank for [Correct Amount]",
+        replyNoteLabel: "Reason or extra details (optional)",
+        replyNotePlaceholder: "Add only facts you want included...",
+        replyGenerate: "Generate letter",
+        replyGenerating: "Drafting your letter...",
+        replyDraftWarning: "Draft only — edit any blanks and send it yourself. Nothing is sent automatically.",
+        replyLocalTitle: "Letter in your language",
+        replyEnglishTitle: "English copy",
+        replyCopy: "Copy",
+        replyCopied: "Copied!",
+        replyCopyFailed: "Could not copy. Please select the text and copy manually.",
+        replyTranslateFailed: "Could not translate the letter. Showing the English draft below.",
+        replyGenerateFailed: "Could not generate the letter. Please try again.",
       },
       "hi-IN": {
         name: "Hindi",
@@ -1774,6 +2087,33 @@
         askTranscribeFailed: "आपका प्रश्न ट्रांसक्राइब नहीं हो सका। कृपया फिर प्रयास करें या टाइप करें।",
         askAnswerFailed: "इस प्रश्न का उत्तर नहीं मिल सका। कृपया फिर प्रयास करें।",
         askRecordLabel: "प्रश्न रिकॉर्ड करें",
+        writeRequest: "अनुरोध पत्र लिखें",
+        replyNote: "केवल नोटिस की जानकारी या आपके द्वारा लिखे गए तथ्यों का उपयोग होता है। अज्ञात जानकारी खाली छोड़ी जाती है। कुछ भी अपने आप नहीं भेजा जाता।",
+        replyMoreTime: "अधिक समय",
+        replyWrongAmount: "गलत राशि",
+        replyAskDetails: "विवरण मांगें",
+        replyNameLabel: "आपका नाम (वैकल्पिक)",
+        replyNamePlaceholder: "[आपका नाम] के लिए खाली छोड़ें",
+        replyRefLabel: "खाता / संदर्भ संख्या (वैकल्पिक)",
+        replyRefPlaceholder: "[खाता / संदर्भ संख्या] के लिए खाली छोड़ें",
+        replyPhoneLabel: "फ़ोन नंबर (वैकल्पिक)",
+        replyPhonePlaceholder: "[फ़ोन नंबर] के लिए खाली छोड़ें",
+        replyDateLabel: "मांगी गई नई तिथि (वैकल्पिक)",
+        replyDatePlaceholder: "[नई तिथि] के लिए खाली छोड़ें",
+        replyAmountLabel: "सही राशि (वैकल्पिक)",
+        replyAmountPlaceholder: "[सही राशि] के लिए खाली छोड़ें",
+        replyNoteLabel: "कारण या अतिरिक्त विवरण (वैकल्पिक)",
+        replyNotePlaceholder: "केवल वही तथ्य जोड़ें जिन्हें शामिल करना है...",
+        replyGenerate: "पत्र बनाएं",
+        replyGenerating: "आपका पत्र तैयार हो रहा है...",
+        replyDraftWarning: "केवल ड्राफ्ट — खाली स्थान भरें और स्वयं भेजें। कुछ भी अपने आप नहीं भेजा जाता।",
+        replyLocalTitle: "आपकी भाषा में पत्र",
+        replyEnglishTitle: "अंग्रेज़ी प्रति",
+        replyCopy: "कॉपी करें",
+        replyCopied: "कॉपी हो गया!",
+        replyCopyFailed: "कॉपी नहीं हो सका। कृपया टेक्स्ट चुनकर मैन्युअल कॉपी करें।",
+        replyTranslateFailed: "पत्र का अनुवाद नहीं हो सका। नीचे अंग्रेज़ी ड्राफ्ट दिखाया जा रहा है।",
+        replyGenerateFailed: "पत्र तैयार नहीं हो सका। कृपया फिर प्रयास करें।",
       },
       "te-IN": {
         name: "Telugu",
@@ -1878,6 +2218,33 @@
         askTranscribeFailed: "మీ ప్రశ్నను అర్థం చేసుకోలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.",
         askAnswerFailed: "ఈ ప్రశ్నకు సమాధానం ఇవ్వలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
         askRecordLabel: "ప్రశ్నను రికార్డ్ చేయండి",
+        writeRequest: "అభ్యర్థన లేఖ రాయండి",
+        replyNote: "నోటీసులో ఉన్న లేదా మీరు టైప్ చేసిన వాస్తవాలను మాత్రమే ఉపయోగిస్తుంది. తెలియని వివరాలు ఖాళీగా ఉంచబడతాయి. ఏదీ స్వయంగా పంపబడదు.",
+        replyMoreTime: "మరింత సమయం",
+        replyWrongAmount: "తప్పు మొత్తం",
+        replyAskDetails: "వివరాలు అడగండి",
+        replyNameLabel: "మీ పేరు (ఐచ్ఛికం)",
+        replyNamePlaceholder: "[మీ పేరు] కోసం ఖాళీగా ఉంచండి",
+        replyRefLabel: "ఖాతా / రిఫరెన్స్ నంబర్ (ఐచ్ఛికం)",
+        replyRefPlaceholder: "[ఖాతా / రిఫరెన్స్ నంబర్] కోసం ఖాళీగా ఉంచండి",
+        replyPhoneLabel: "ఫోన్ నంబర్ (ఐచ్ఛికం)",
+        replyPhonePlaceholder: "[ఫోన్ నంబర్] కోసం ఖాళీగా ఉంచండి",
+        replyDateLabel: "కోరుకున్న కొత్త తేదీ (ఐచ్ఛికం)",
+        replyDatePlaceholder: "[కొత్త తేదీ] కోసం ఖాళీగా ఉంచండి",
+        replyAmountLabel: "సరైన మొత్తం (ఐచ్ఛికం)",
+        replyAmountPlaceholder: "[సరైన మొత్తం] కోసం ఖాళీగా ఉంచండి",
+        replyNoteLabel: "కారణం లేదా అదనపు వివరాలు (ఐచ్ఛికం)",
+        replyNotePlaceholder: "చేర్చాలనుకున్న వాస్తవాలను మాత్రమే రాయండి...",
+        replyGenerate: "లేఖను రూపొందించండి",
+        replyGenerating: "మీ లేఖను సిద్ధం చేస్తున్నాము...",
+        replyDraftWarning: "ఇది డ్రాఫ్ట్ మాత్రమే — ఖాళీలను సవరించి మీరే పంపండి. ఏదీ స్వయంగా పంపబడదు.",
+        replyLocalTitle: "మీ భాషలో లేఖ",
+        replyEnglishTitle: "ఇంగ్లీష్ ప్రతి",
+        replyCopy: "కాపీ చేయండి",
+        replyCopied: "కాపీ అయింది!",
+        replyCopyFailed: "కాపీ చేయలేకపోయాము. దయచేసి టెక్స్ట్‌ను ఎంచుకుని కాపీ చేయండి.",
+        replyTranslateFailed: "లేఖను అనువదించలేకపోయాము. క్రింద ఇంగ్లీష్ డ్రాఫ్ట్ చూపబడుతోంది.",
+        replyGenerateFailed: "లేఖను రూపొందించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
       },
     };
 
@@ -2006,6 +2373,42 @@
     const askAudioUnavailableEl = document.getElementById("ask-audio-unavailable");
     const askAudioWrap = document.getElementById("ask-audio-wrap");
     const askAudioPlayer = document.getElementById("ask-audio-player");
+    // Elements - Write a request letter
+    const replyToggleBtn = document.getElementById("reply-toggle-btn");
+    const replyToggleLabel = document.getElementById("reply-toggle-label");
+    const replyPanel = document.getElementById("reply-panel");
+    const replyNote = document.getElementById("reply-note");
+    const replyChoiceButtons = [
+      document.getElementById("reply-choice-more-time"),
+      document.getElementById("reply-choice-wrong-amount"),
+      document.getElementById("reply-choice-ask-details"),
+    ];
+    const replyForm = document.getElementById("reply-form");
+    const lblReplyName = document.getElementById("lbl-reply-name");
+    const replyNameInput = document.getElementById("reply-name");
+    const lblReplyRef = document.getElementById("lbl-reply-ref");
+    const replyRefInput = document.getElementById("reply-ref");
+    const lblReplyPhone = document.getElementById("lbl-reply-phone");
+    const replyPhoneInput = document.getElementById("reply-phone");
+    const replyFieldDate = document.getElementById("reply-field-date");
+    const lblReplyDate = document.getElementById("lbl-reply-date");
+    const replyDateInput = document.getElementById("reply-date");
+    const replyFieldAmount = document.getElementById("reply-field-amount");
+    const lblReplyAmount = document.getElementById("lbl-reply-amount");
+    const replyAmountInput = document.getElementById("reply-amount");
+    const lblReplyNoteInput = document.getElementById("lbl-reply-note-input");
+    const replyNoteInput = document.getElementById("reply-note-input");
+    const replyGenerateBtn = document.getElementById("reply-generate-btn");
+    const replyStatusEl = document.getElementById("reply-status");
+    const replyOutputEl = document.getElementById("reply-output");
+    const replyDraftWarningEl = document.getElementById("reply-draft-warning");
+    const replyLocalBox = document.getElementById("reply-local-box");
+    const replyLocalTitle = document.getElementById("reply-local-title");
+    const replyCopyLocalBtn = document.getElementById("reply-copy-local-btn");
+    const replyLetterLocal = document.getElementById("reply-letter-local");
+    const replyEnTitle = document.getElementById("reply-en-title");
+    const replyCopyEnBtn = document.getElementById("reply-copy-en-btn");
+    const replyLetterEn = document.getElementById("reply-letter-en");
 
     // State
     let preparedImage = null;
@@ -2031,6 +2434,9 @@
     let askAudioLang = null;
     let isAskSpeaking = false;
     let askTranslateReqId = 0;
+    let replyRequestType = "more_time";
+    let isReplyGenerating = false;
+    let hasReplyDraft = false;
     let currentResolvedDeadline = undefined; // string "YYYY-MM-DD" | null (explicitly undated saved notice) | undefined (parse live)
     let currentLang = "en-IN";
     let cardCache = {};
@@ -2151,6 +2557,33 @@
       "askTranscribeFailed",
       "askAnswerFailed",
       "askRecordLabel",
+      "writeRequest",
+      "replyNote",
+      "replyMoreTime",
+      "replyWrongAmount",
+      "replyAskDetails",
+      "replyNameLabel",
+      "replyNamePlaceholder",
+      "replyRefLabel",
+      "replyRefPlaceholder",
+      "replyPhoneLabel",
+      "replyPhonePlaceholder",
+      "replyDateLabel",
+      "replyDatePlaceholder",
+      "replyAmountLabel",
+      "replyAmountPlaceholder",
+      "replyNoteLabel",
+      "replyNotePlaceholder",
+      "replyGenerate",
+      "replyGenerating",
+      "replyDraftWarning",
+      "replyLocalTitle",
+      "replyEnglishTitle",
+      "replyCopy",
+      "replyCopied",
+      "replyCopyFailed",
+      "replyTranslateFailed",
+      "replyGenerateFailed",
     ];
 
     function loadUiStringsCache() {
@@ -2511,6 +2944,7 @@
       updateSaveButtonState(strings);
       updateListenButton(!audioPlayer.paused && !audioPlayer.ended && Boolean(audioPlayer.src));
       updateAskUiStrings(strings);
+      updateReplyUiStrings(strings);
     }
 
     async function applyUiLanguage(langCode) {
@@ -2660,6 +3094,7 @@
       currentResolvedDeadline = item.resolved_deadline || null;
       sessionNoticeText = formatCardAsNoticeText(sourceCard);
       resetAskState();
+      resetReplyState();
       cardCache = {};
       if (sourceCardLang !== "auto" && sourceCardLang !== "indic") {
         cardCache[sourceCardLang] = sourceCard;
@@ -3512,6 +3947,7 @@
           ? rawNoticeText.trim()
           : formatCardAsNoticeText(card);
       resetAskState();
+      resetReplyState();
       cardCache = {};
       if (sourceCardLang !== "auto" && sourceCardLang !== "indic") {
         cardCache[sourceCardLang] = card;
@@ -4408,6 +4844,182 @@
     });
 
     window.addEventListener("pagehide", cancelAskRecording);
+
+    // Write a request letter (never sends automatically)
+    function updateReplyUiStrings(stringsOverride = null) {
+      const strings = stringsOverride || getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+      replyToggleLabel.textContent = strings.writeRequest || fallback.writeRequest;
+      replyNote.textContent = strings.replyNote || fallback.replyNote;
+      replyChoiceButtons[0].textContent = strings.replyMoreTime || fallback.replyMoreTime;
+      replyChoiceButtons[1].textContent = strings.replyWrongAmount || fallback.replyWrongAmount;
+      replyChoiceButtons[2].textContent = strings.replyAskDetails || fallback.replyAskDetails;
+      lblReplyName.textContent = strings.replyNameLabel || fallback.replyNameLabel;
+      replyNameInput.placeholder = strings.replyNamePlaceholder || fallback.replyNamePlaceholder;
+      lblReplyRef.textContent = strings.replyRefLabel || fallback.replyRefLabel;
+      replyRefInput.placeholder = strings.replyRefPlaceholder || fallback.replyRefPlaceholder;
+      lblReplyPhone.textContent = strings.replyPhoneLabel || fallback.replyPhoneLabel;
+      replyPhoneInput.placeholder = strings.replyPhonePlaceholder || fallback.replyPhonePlaceholder;
+      lblReplyDate.textContent = strings.replyDateLabel || fallback.replyDateLabel;
+      replyDateInput.placeholder = strings.replyDatePlaceholder || fallback.replyDatePlaceholder;
+      lblReplyAmount.textContent = strings.replyAmountLabel || fallback.replyAmountLabel;
+      replyAmountInput.placeholder = strings.replyAmountPlaceholder || fallback.replyAmountPlaceholder;
+      lblReplyNoteInput.textContent = strings.replyNoteLabel || fallback.replyNoteLabel;
+      replyNoteInput.placeholder = strings.replyNotePlaceholder || fallback.replyNotePlaceholder;
+      replyGenerateBtn.textContent = strings.replyGenerate || fallback.replyGenerate;
+      replyDraftWarningEl.textContent = strings.replyDraftWarning || fallback.replyDraftWarning;
+      replyLocalTitle.textContent = strings.replyLocalTitle || fallback.replyLocalTitle;
+      replyEnTitle.textContent = strings.replyEnglishTitle || fallback.replyEnglishTitle;
+      replyCopyLocalBtn.textContent = strings.replyCopy || fallback.replyCopy;
+      replyCopyEnBtn.textContent = strings.replyCopy || fallback.replyCopy;
+    }
+
+    function setReplyRequestType(type) {
+      replyRequestType = type;
+      for (const btn of replyChoiceButtons) {
+        const active = btn.dataset.type === type;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-checked", String(active));
+      }
+      replyFieldDate.hidden = type !== "more_time";
+      replyFieldAmount.hidden = type !== "wrong_amount";
+    }
+
+    function resetReplyState() {
+      isReplyGenerating = false;
+      hasReplyDraft = false;
+      replyPanel.hidden = true;
+      replyToggleBtn.setAttribute("aria-expanded", "false");
+      replyNameInput.value = "";
+      replyRefInput.value = "";
+      replyPhoneInput.value = "";
+      replyDateInput.value = "";
+      replyAmountInput.value = "";
+      replyNoteInput.value = "";
+      replyLetterLocal.value = "";
+      replyLetterEn.value = "";
+      replyLocalBox.hidden = true;
+      replyOutputEl.hidden = true;
+      replyGenerateBtn.disabled = false;
+      setBanner(replyStatusEl, "", "");
+      setReplyRequestType("more_time");
+    }
+
+    replyToggleBtn.addEventListener("click", () => {
+      const willOpen = replyPanel.hidden;
+      replyPanel.hidden = !willOpen;
+      replyToggleBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    for (const btn of replyChoiceButtons) {
+      btn.addEventListener("click", () => {
+        if (!isReplyGenerating) {
+          setReplyRequestType(btn.dataset.type);
+        }
+      });
+    }
+
+    async function copyLetterTextarea(textareaEl, btnEl) {
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+      const text = textareaEl.value;
+      if (!text) return;
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+        } else {
+          textareaEl.focus();
+          textareaEl.select();
+          document.execCommand("copy");
+        }
+        btnEl.textContent = strings.replyCopied || fallback.replyCopied;
+        setTimeout(() => {
+          btnEl.textContent = getUiStrings(currentLang).replyCopy || fallback.replyCopy;
+        }, 1600);
+      } catch {
+        setBanner(replyStatusEl, strings.replyCopyFailed || fallback.replyCopyFailed, "error");
+      }
+    }
+
+    replyCopyLocalBtn.addEventListener("click", () => copyLetterTextarea(replyLetterLocal, replyCopyLocalBtn));
+    replyCopyEnBtn.addEventListener("click", () => copyLetterTextarea(replyLetterEn, replyCopyEnBtn));
+
+    replyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!sourceCard || isReplyGenerating) return;
+
+      const strings = getUiStrings(currentLang);
+      const fallback = I18N["en-IN"];
+
+      const userDetails = {
+        full_name: replyNameInput.value.trim(),
+        reference_number: replyRefInput.value.trim(),
+        phone: replyPhoneInput.value.trim(),
+        requested_date: replyRequestType === "more_time" ? replyDateInput.value.trim() : "",
+        correct_amount: replyRequestType === "wrong_amount" ? replyAmountInput.value.trim() : "",
+        reason_or_note: replyNoteInput.value.trim(),
+      };
+
+      isReplyGenerating = true;
+      replyGenerateBtn.disabled = true;
+      setBanner(replyStatusEl, strings.replyGenerating || fallback.replyGenerating, "loading");
+
+      try {
+        const response = await fetch("/api/reply-letter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            request_type: replyRequestType,
+            language_code: currentLang,
+            card: sourceCard,
+            user_details: userDetails,
+          }),
+        });
+
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(data?.error || strings.replyGenerateFailed || fallback.replyGenerateFailed);
+        }
+
+        if (!data?.letter_en) {
+          throw new Error(strings.replyGenerateFailed || fallback.replyGenerateFailed);
+        }
+
+        hasReplyDraft = true;
+        replyLetterEn.value = String(data.letter_en).trim();
+
+        const showLocal = currentLang !== "en-IN" && !data.translation_failed;
+        if (showLocal && data.letter_localized) {
+          replyLetterLocal.value = String(data.letter_localized).trim();
+          replyLocalBox.hidden = false;
+        } else {
+          replyLetterLocal.value = "";
+          replyLocalBox.hidden = true;
+        }
+
+        replyOutputEl.hidden = false;
+
+        if (data.translation_failed) {
+          setBanner(
+            replyStatusEl,
+            strings.replyTranslateFailed || fallback.replyTranslateFailed,
+            "error"
+          );
+        } else {
+          setBanner(replyStatusEl, "", "");
+        }
+      } catch (error) {
+        setBanner(
+          replyStatusEl,
+          error.message || strings.replyGenerateFailed || fallback.replyGenerateFailed,
+          "error"
+        );
+      } finally {
+        isReplyGenerating = false;
+        replyGenerateBtn.disabled = false;
+      }
+    });
 
     // File upload (JPG, PNG, or PDF) + Document AI Extract
     function isPdfFile(file) {
