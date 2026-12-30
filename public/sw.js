@@ -1,4 +1,4 @@
-const CACHE_NAME = "notice-reader-shell-v5";
+const CACHE_NAME = "notice-reader-shell-v6";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -59,7 +59,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for HTML/navigations and scripts so deployments arrive immediately
+  // Network-first for HTML/navigations, scripts, stylesheets, and hashed Vite assets
+  // so deployments arrive immediately and stale cached HTML never references deleted chunks.
+  const isNavigation = request.mode === "navigate";
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -69,6 +71,12 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/index.html")))
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          // Only fall back to index.html for navigation requests — never serve HTML for missing JS/CSS chunks.
+          return isNavigation ? caches.match("/index.html") : Response.error();
+        })
+      )
   );
 });
